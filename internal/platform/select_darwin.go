@@ -11,7 +11,7 @@ import (
 func New() Bundle {
 	kc := darwin.Keychain{Service: "lazarus"}
 	return Bundle{
-		OS: "darwin", Procs: darwin.Procs{}, Cloner: darwin.Cloner{}, Power: darwin.Power{}, Secrets: kc,
+		OS: "darwin", Procs: darwin.Procs{}, Cloner: darwin.Cloner{}, Power: darwin.NotifyPower{}, Secrets: kc,
 		SecretList: kc.List, Watch: darwin.FSWatch{},
 		Service: func(bin string, env map[string]string) ports.Service {
 			return darwin.Launchd{Bin: bin, Env: env}

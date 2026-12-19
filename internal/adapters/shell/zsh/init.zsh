@@ -9,14 +9,15 @@ typeset -g _lz_bin=@BIN@ _lz_st=@STATE@
 typeset -ga _lz_secpat=(@SECPAT@)
 
 # ---- pane identity (§9.5) ----
-# Keep an inherited LAZARUS_PANE_UUID only if it was given to this pane (restore) or this tty owns it;
-# otherwise it leaked in from a parent (e.g. a tmux server started from another pane).
-if [[ -n $LAZARUS_PANE_UUID && ( $LAZARUS_PANE_TTY == $TTY || ( $LAZARUS_RESTORE == $LAZARUS_PANE_UUID && -e $_lz_st/state/restore/$LAZARUS_PANE_UUID.sh ) ) ]]; then
+# Keep an inherited LAZARUS_PANE_UUID only if it was given to this pane (restore) or this very
+# process owns it (`exec zsh`); otherwise it leaked in from a parent: a tmux server started from
+# another pane, or a nested shell (`zsh`, `poetry shell`) on the same tty.
+if [[ -n $LAZARUS_PANE_UUID && ( $LAZARUS_PANE_PID == $$ || ( $LAZARUS_RESTORE == $LAZARUS_PANE_UUID && -e $_lz_st/state/restore/$LAZARUS_PANE_UUID.sh ) ) ]]; then
   :
 else
   printf -v LAZARUS_PANE_UUID '%04x%04x-%04x-4%03x-%04x-%06x%06x' $RANDOM $RANDOM $(( $$ & 0xffff )) $(( RANDOM & 0xfff )) $(( (RANDOM & 0x3fff) | 0x8000 )) $(( ${EPOCHREALTIME/./} & 0xffffff )) $(( (RANDOM << 8 ^ $$) & 0xffffff ))
 fi
-export LAZARUS_PANE_UUID LAZARUS_PANE_TTY=$TTY
+export LAZARUS_PANE_UUID LAZARUS_PANE_TTY=$TTY LAZARUS_PANE_PID=$$
 typeset -g _lz_restore=$LAZARUS_RESTORE
 unset LAZARUS_RESTORE
 typeset -g _lz_sf=$_lz_st/state/shell/$LAZARUS_PANE_UUID.env _lz_hf=$_lz_st/state/history/$LAZARUS_PANE_UUID
@@ -34,12 +35,14 @@ _lz_baseline() {
 _lz_baseline
 
 _lz_secret() { # name → 0 if it looks secret
+  emulate -L zsh
   local p
   for p in $_lz_secpat; do [[ ${(U)1} == ${~p} ]] && return 0; done
   return 1
 }
 
 _lz_write() {
+  emulate -L zsh
   local n v out="v1"$'\n'"shell zsh"$'\n'"pid $$"$'\n'"cwd ${(qqqq)PWD}"$'\n'"tty ${(qqqq)TTY}"
   out+=$'\n'"tmux ${(qqqq)TMUX}"$'\n'"tmux_pane ${(qqqq)TMUX_PANE}"$'\n'"iterm ${(qqqq)ITERM_SESSION_ID}"
   out+=$'\n'"kitty ${(qqqq)KITTY_WINDOW_ID}"$'\n'"wezterm ${(qqqq)WEZTERM_PANE}"
@@ -69,10 +72,11 @@ _lz_write() {
   for n in ${=_lz_fn}; do
     (( ${+functions[$n]} )) && out+=$'\n'"func $n ${(qqqq)functions[$n]}"
   done
-  print -r -- $out > $_lz_sf.$$ && zf_mv -f $_lz_sf.$$ $_lz_sf
+  print -r -- $out >| $_lz_sf.$$ && zf_mv -f $_lz_sf.$$ $_lz_sf
 }
 
 _lz_precmd() {
+  emulate -L zsh
   local n
   if (( _lz_first )); then
     _lz_first=0
@@ -101,17 +105,19 @@ _lz_precmd() {
 }
 
 _lz_addhist() {
+  emulate -L zsh
   local c=${1%$'\n'} p
   [[ -z $c || $c == ' '* ]] && return 0
   # never write secrets to the per-tab history: secret-named assignments and token-shaped strings
   for p in $_lz_secpat; do [[ ${(U)c} == *${~p}=* ]] && return 0; done
   [[ $c == *(sk-|ghp_|gho_|github_pat_|xox[abposr]-|AKIA|ASIA|AIza|eyJ)[A-Za-z0-9]* ]] && return 0
-  print -r -- ${c//$'\n'/$'\\\n'} >> $_lz_hf
+  print -r -- ${c//$'\n'/$'\\\n'} >>| $_lz_hf
   return 0
 }
 
 _lz_exit() {
-  [[ -e $_lz_sf ]] && print -r -- closed >> $_lz_sf
+  emulate -L zsh
+  [[ -e $_lz_sf ]] && print -r -- closed >>| $_lz_sf
 }
 
 autoload -Uz add-zsh-hook

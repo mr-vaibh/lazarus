@@ -14,6 +14,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+
+	crand "crypto/rand"
+	"encoding/hex"
 	"time"
 
 	"github.com/mr-vaibh/lazarus/internal/core/model"
@@ -31,7 +35,9 @@ type Adapter struct {
 	IsSecretName func(string) bool
 	// LooksSecret decides which paste buffers are skipped.
 	LooksSecret func(string) bool
-	// buffer cache: socket → name → (created+size key → data)
+	// buffer cache: socket → name → (created+size key → data); guarded by mu because the
+	// daemon's restore worker and its collector share the adapter.
+	mu       sync.Mutex
 	bufCache map[string]map[string]cachedBuf
 }
 
@@ -433,6 +439,8 @@ func Unquote(v string) string {
 }
 
 func (a *Adapter) fillBuffers(ctx context.Context, st *model.MuxState, bufs []bufMeta) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	if a.bufCache == nil {
 		a.bufCache = map[string]map[string]cachedBuf{}
 	}
@@ -504,4 +512,46 @@ func (a *Adapter) Capture(ctx context.Context, socket, pane string, n int) (stri
 		return "", err
 	}
 	return strings.TrimRight(string(out), "\n") + "\n", nil
+}
+
+// CaptureMany captures the last n lines of several panes with ONE tmux invocation
+// (§5 rule 5: one call per server per tick, never one per pane).
+func (a *Adapter) CaptureMany(ctx context.Context, socket string, panes []string, n int) (map[string]string, error) {
+	if len(panes) == 0 {
+		return map[string]string{}, nil
+	}
+	var rnd [8]byte
+	_, _ = crand.Read(rnd[:])
+	marker := "\x1e" + "LZCAP" + hex.EncodeToString(rnd[:])
+	var args []string
+	for i, p := range panes {
+		if i > 0 {
+			args = append(args, ";")
+		}
+		args = append(args, "display-message", "-p", "--", marker+" "+p, ";",
+			"capture-pane", "-p", "-J", "-t", p, "-S", "-"+strconv.Itoa(n))
+	}
+	out, err := a.Run(ctx, socket, args...)
+	if len(out) == 0 {
+		return nil, err
+	}
+	res := map[string]string{}
+	cur := ""
+	var b strings.Builder
+	flush := func() {
+		if cur != "" {
+			res[cur] = strings.TrimRight(b.String(), "\n") + "\n"
+		}
+		b.Reset()
+	}
+	for _, ln := range strings.SplitAfter(string(out), "\n") {
+		if strings.HasPrefix(ln, marker+" ") {
+			flush()
+			cur = strings.TrimSpace(strings.TrimPrefix(ln, marker+" "))
+			continue
+		}
+		b.WriteString(ln)
+	}
+	flush()
+	return res, err
 }

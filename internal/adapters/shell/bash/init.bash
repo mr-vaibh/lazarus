@@ -10,12 +10,13 @@ _lz_full=0
 (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4) )) && _lz_full=1
 _lz_tty=$(tty 2>/dev/null)
 
-if [[ -n $LAZARUS_PANE_UUID && ( $LAZARUS_PANE_TTY == "$_lz_tty" || ( $LAZARUS_RESTORE == "$LAZARUS_PANE_UUID" && -e $_lz_st/state/restore/$LAZARUS_PANE_UUID.sh ) ) ]]; then
+# keep an inherited identity only if this process owns it (exec bash) or a restore gave it
+if [[ -n $LAZARUS_PANE_UUID && ( $LAZARUS_PANE_PID == "$$" || ( $LAZARUS_RESTORE == "$LAZARUS_PANE_UUID" && -e $_lz_st/state/restore/$LAZARUS_PANE_UUID.sh ) ) ]]; then
   :
 else
   printf -v LAZARUS_PANE_UUID '%04x%04x-%04x-4%03x-%04x-%04x%04x%04x' $RANDOM $RANDOM $(( $$ & 0xffff )) $(( RANDOM & 0xfff )) $(( (RANDOM & 0x3fff) | 0x8000 )) $RANDOM $RANDOM $(( SECONDS ^ $$ & 0xffff ))
 fi
-export LAZARUS_PANE_UUID LAZARUS_PANE_TTY=$_lz_tty
+export LAZARUS_PANE_UUID LAZARUS_PANE_TTY=$_lz_tty LAZARUS_PANE_PID=$$
 _lz_restore=$LAZARUS_RESTORE
 unset LAZARUS_RESTORE
 _lz_sf=$_lz_st/state/shell/$LAZARUS_PANE_UUID.env _lz_hf=$_lz_st/state/history/$LAZARUS_PANE_UUID
@@ -34,7 +35,8 @@ if (( _lz_full )); then
 fi
 
 _lz_secret() {
-  local p u=${1^^}
+  local p u
+  u=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]') # only called on a change (rare), bash 3.2-safe
   for p in "${_lz_secpat[@]}"; do [[ $u == $p ]] && return 0; done
   return 1
 }
@@ -55,7 +57,7 @@ _lz_write() {
       [[ ${n@a} == *x* ]] || continue
       case $n in PWD|OLDPWD|SHLVL|_|LAZARUS_*|TMUX|TMUX_PANE|ITERM_SESSION_ID|TERM_SESSION_ID|COLUMNS|LINES) continue;; esac
       v=${!n}
-      [[ -v _lz_e0[$n] && ${_lz_e0[$n]} == "$v" ]] && continue
+      [[ -n ${_lz_e0[$n]+x} && ${_lz_e0[$n]} == "$v" ]] && continue
       if _lz_secret "$n"; then
         out+=$'\n'"secret $n"
         if [[ ${_lz_sec[$n]} != "$v" ]]; then
@@ -83,7 +85,11 @@ _lz_prompt() {
   fi
   # per-tab history: append the newest entry once (fc and the redirect are builtins: no fork)
   if [[ $HISTCMD != "$_lz_lasthist" ]]; then
-    [[ -n $_lz_lasthist ]] && history -p '!!' >> "$_lz_hf" 2>/dev/null
+    if [[ -n $_lz_lasthist ]]; then
+      local _lz_c
+      _lz_c=$(HISTTIMEFORMAT= builtin history 1) 2>/dev/null; _lz_c=${_lz_c#*[0-9]  }
+      _lz_histok "$_lz_c" && printf '%s\n' "$_lz_c" >> "$_lz_hf"
+    fi
     _lz_lasthist=$HISTCMD
   fi
   local s="$PWD"$'\x1f'"${DIRSTACK[*]}"$'\x1f'"$VIRTUAL_ENV$CONDA_PREFIX$NVM_BIN"
@@ -91,7 +97,7 @@ _lz_prompt() {
     local n
     for n in ${!A*} ${!B*} ${!C*} ${!D*} ${!E*} ${!F*} ${!G*} ${!H*} ${!I*} ${!J*} ${!K*} ${!L*} ${!M*} ${!N*} ${!O*} ${!P*} ${!Q*} ${!R*} ${!S*} ${!T*} ${!U*} ${!V*} ${!W*} ${!X*} ${!Y*} ${!Z*}; do
       [[ ${n@a} == *x* && $n != PWD && $n != OLDPWD && $n != _ ]] || continue
-      [[ -v _lz_e0[$n] && ${_lz_e0[$n]} == "${!n}" ]] || s+=$'\x1f'$n=${!n}
+      [[ -n ${_lz_e0[$n]+x} && ${_lz_e0[$n]} == "${!n}" ]] || s+=$'\x1f'$n=${!n}
     done
   fi
   if [[ $s != "$_lz_sig" ]]; then
@@ -101,8 +107,18 @@ _lz_prompt() {
   return $rc
 }
 
+# never write secrets to the per-tab history
+_lz_histok() {
+  local p
+  case $1 in *sk-[A-Za-z0-9]*|*ghp_*|*gho_*|*github_pat_*|*xox[abposr]-*|*AKIA*|*ASIA*|*AIza*|*eyJ*) return 1;; esac
+  for p in "${_lz_secpat[@]}"; do [[ $1 == *$p=* ]] && return 1; done
+  return 0
+}
+
 PROMPT_COMMAND="_lz_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
-trap '[[ -e $_lz_sf ]] && printf "closed\n" >> "$_lz_sf"' EXIT
+# chain any EXIT trap the user already has
+_lz_oldtrap=$(trap -p EXIT); _lz_oldtrap=${_lz_oldtrap#trap -- \'}; _lz_oldtrap=${_lz_oldtrap%\' EXIT}
+trap '[[ -e $_lz_sf ]] && printf "closed\n" >> "$_lz_sf"; eval "$_lz_oldtrap"' EXIT
 
 if [[ -n $_lz_restore && $_lz_restore == "$LAZARUS_PANE_UUID" && -r $_lz_st/state/restore/$LAZARUS_PANE_UUID.sh ]]; then
   source "$_lz_st/state/restore/$LAZARUS_PANE_UUID.sh"

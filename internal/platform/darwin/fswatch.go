@@ -17,7 +17,8 @@ import (
 type FSWatch struct{}
 
 const (
-	kqVnodeFlags = unix.NOTE_WRITE | unix.NOTE_EXTEND | unix.NOTE_DELETE | unix.NOTE_RENAME | unix.NOTE_ATTRIB
+	// No NOTE_ATTRIB: reading a directory updates its atime, which would wake the daemon on its own reads.
+	kqVnodeFlags = unix.NOTE_WRITE | unix.NOTE_EXTEND | unix.NOTE_DELETE | unix.NOTE_RENAME
 	kqCancelID   = 0
 )
 

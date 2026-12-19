@@ -60,6 +60,7 @@ type DaemonStatus struct {
 // Daemon runs the event loop until SIGTERM/SIGINT (§7.2).
 func (a *App) Daemon(ctx context.Context) error {
 	debug.SetMemoryLimit(10 << 20)
+	a.SecretsInChild = a.P.OS == "darwin"
 	debug.SetGCPercent(50)
 	if err := a.L.EnsureDirs(); err != nil {
 		return err
@@ -107,10 +108,17 @@ func (a *App) Daemon(ctx context.Context) error {
 		err := a.P.Power.Subscribe(ctx, func(pe ports.PowerEvent) {
 			if pe.Kind == ports.PowerWillSleep {
 				done := make(chan struct{})
-				evs <- event{kind: evPower, power: pe, done: done}
+				select {
+				case evs <- event{kind: evPower, power: pe, done: done}:
+				case <-ctx.Done():
+					return
+				case <-time.After(time.Second):
+					return
+				}
 				select {
 				case <-done:
 				case <-time.After(4 * time.Second):
+				case <-ctx.Done():
 				}
 				return
 			}
@@ -216,7 +224,7 @@ func (a *App) Daemon(ctx context.Context) error {
 	lastDisconnectClean = true
 
 	for {
-		now := a.Now()
+		var now time.Time // set when the loop wakes up
 		wake := nextTick
 		if due, ok := eng.Due(); ok && due.Before(wake) {
 			wake = due
@@ -242,7 +250,9 @@ func (a *App) Daemon(ctx context.Context) error {
 			return nil
 		case e := <-evs:
 			timer.Stop()
+			now = a.Now()
 			st.Wakeups++
+			a.Log.Debug("wake: event", "kind", int(e.kind), "path", e.path, "power", e.power.Kind)
 			switch e.kind {
 			case evFS:
 				d := snapshot.Dirty{}
@@ -315,7 +325,9 @@ func (a *App) Daemon(ctx context.Context) error {
 				eng.Mark(snapshot.Dirty{Full: true}, now)
 			}
 		case <-timer.C:
+			now = a.Now()
 			st.Wakeups++
+			a.Log.Debug("wake: timer", "tick_due", !now.Before(nextTick))
 			if !sleepArmed.IsZero() && !now.Before(sleepArmed) {
 				sleepArmed = time.Time{}
 				if _, err := os.Stat(a.L.HoldFile()); err != nil && a.Cfg.ShouldSleep(power) {

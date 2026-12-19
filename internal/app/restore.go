@@ -388,7 +388,7 @@ func (a *App) Restore(ctx context.Context, o RestoreOpts) (*restore.Plan, error)
 	if p.AskStale && len(p.Summary.Continued) > 0 {
 		// Stale crash: don't continue anything automatically; the user can `lazarus run-all`.
 		_ = fs.WriteAtomic(a.L.HoldFile(), []byte("stale\n"))
-		p.Warnings = append(p.Warnings, fmt.Sprintf("crash is older than %dh: agents were resumed but not continued (lazarus run-all continues them)", a.Cfg.AutoContinueMaxAgeH))
+		p.Warnings = append(p.Warnings, fmt.Sprintf("crash is older than %dh: agents were resumed but not continued — tell them to continue if you want", a.Cfg.AutoContinueMaxAgeH))
 	}
 	sb, _ := json.Marshal(sess)
 	if err := fs.WriteAtomic(filepath.Join(a.L.RestoreDir(), "session.json"), sb); err != nil {

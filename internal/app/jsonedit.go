@@ -73,8 +73,7 @@ func (o *ordered) marshal() json.RawMessage {
 		if i > 0 {
 			b.WriteByte(',')
 		}
-		kb, _ := json.Marshal(k)
-		b.Write(kb)
+		b.Write(marshalRaw(k))
 		b.WriteByte(':')
 		b.Write(o.vals[k])
 	}
@@ -106,8 +105,22 @@ type hookCommand struct {
 
 const hookMarker = " hook claude "
 
-// addClaudeHooks merges our hook groups into settings JSON (idempotent).
+// marshalRaw encodes without HTML escaping, so the user's commands (&&, >, <) stay as written.
+func marshalRaw(v any) []byte {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(v)
+	return bytes.TrimRight(b.Bytes(), "\n")
+}
+
+// addClaudeHooks merges our hook groups into settings JSON (idempotent). Hook groups of an
+// older install from a different binary path are replaced, so events never run twice.
 func addClaudeHooks(settings []byte, bin string, events []string) ([]byte, bool, error) {
+	if stripped, changed, err := removeOtherLazarusHooks(settings, bin); err == nil && changed {
+		next, _, err := addClaudeHooks(stripped, bin, events)
+		return next, true, err
+	}
 	root, err := parseOrdered(settings)
 	if err != nil {
 		return nil, false, fmt.Errorf("~/.claude/settings.json is not valid JSON: %w", err)
@@ -135,9 +148,9 @@ func addClaudeHooks(settings []byte, bin string, events []string) ([]byte, bool,
 		if found {
 			continue
 		}
-		g, _ := json.Marshal(hookGroup{Hooks: []hookCommand{{Type: "command", Command: cmd, Timeout: 5}}})
+		g := marshalRaw(hookGroup{Hooks: []hookCommand{{Type: "command", Command: cmd, Timeout: 5}}})
 		groups = append(groups, g)
-		b, _ := json.Marshal(groups)
+		b := marshalRaw(groups)
 		hooks.set(ev, b)
 		changed = true
 	}
@@ -148,8 +161,19 @@ func addClaudeHooks(settings []byte, bin string, events []string) ([]byte, bool,
 	return pretty(root.marshal()), true, nil
 }
 
+// removeOtherLazarusHooks removes lazarus hook groups that point at a different binary.
+func removeOtherLazarusHooks(settings []byte, bin string) ([]byte, bool, error) {
+	return removeHooksIf(settings, func(g hookGroupRaw) bool {
+		return g.isLazarus() && !bytes.Contains([]byte(g.g.Hooks[0].Command), []byte(shellQuoteSingle(bin)+hookMarker))
+	})
+}
+
 // removeClaudeHooks removes every hook group whose command is a lazarus hook.
 func removeClaudeHooks(settings []byte) ([]byte, bool, error) {
+	return removeHooksIf(settings, hookGroupRaw.isLazarus)
+}
+
+func removeHooksIf(settings []byte, drop func(hookGroupRaw) bool) ([]byte, bool, error) {
 	root, err := parseOrdered(settings)
 	if err != nil {
 		return nil, false, err
@@ -170,7 +194,7 @@ func removeClaudeHooks(settings []byte) ([]byte, bool, error) {
 		}
 		var keep []json.RawMessage
 		for _, g := range groups {
-			if g.isLazarus() {
+			if drop(g) {
 				changed = true
 				continue
 			}
@@ -180,8 +204,7 @@ func removeClaudeHooks(settings []byte) ([]byte, bool, error) {
 			hooks.del(ev)
 			continue
 		}
-		b, _ := json.Marshal(keep)
-		hooks.set(ev, b)
+		hooks.set(ev, marshalRaw(keep))
 	}
 	if !changed {
 		return settings, false, nil

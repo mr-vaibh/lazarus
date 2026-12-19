@@ -37,8 +37,11 @@ func TestZshStateRoundTrip(t *testing.T) {
 	}
 	sh := Shell{Bin: "/nonexistent/lazarus", StateDir: st, SecretPatterns: []string{"*TOKEN*"}}
 	work := t.TempDir()
+	// the identity is kept because a restore handed it to this shell
+	_ = os.WriteFile(filepath.Join(st, "state/restore", "11111111-2222-4333-8444-555555555555.sh"), nil, 0o600)
 	input := "cd " + work + "\nexport FOO='a b'\nalias ll='ls -l'\nmyfn() { echo hi; }\nexport MY_TOKEN=s3cret\necho done\n"
-	runZsh(t, st, sh.InitScript(), input, "LAZARUS_PANE_UUID=11111111-2222-4333-8444-555555555555", "LAZARUS_PANE_TTY=")
+	runZsh(t, st, sh.InitScript(), input, "LAZARUS_PANE_UUID=11111111-2222-4333-8444-555555555555",
+		"LAZARUS_RESTORE=11111111-2222-4333-8444-555555555555")
 	b, err := os.ReadFile(filepath.Join(st, "state/shell/11111111-2222-4333-8444-555555555555.env"))
 	if err != nil {
 		t.Fatalf("no state file: %v", err)

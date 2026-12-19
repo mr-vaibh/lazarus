@@ -389,6 +389,8 @@ func TestPruneNeverDeletesProtectedOrNewest(t *testing.T) {
 }
 
 func TestGCKeepsReferencedBlobsAndScroll(t *testing.T) {
+	gcMinAge = 0
+	t.Cleanup(func() { gcMinAge = 10 * time.Minute })
 	st := &Store{L: testLayout(t)}
 	keep := snapshot("0001", "b", nil)
 	drop := snapshot("0002", "b", func(s *model.Snapshot) { s.Shells["u"] = model.ShellState{Cwd: "/dropped"} })

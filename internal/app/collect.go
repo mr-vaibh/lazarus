@@ -122,28 +122,32 @@ func (c *Collector) captureScroll(ctx context.Context, snap *model.Snapshot) {
 		if err != nil {
 			continue
 		}
+		var changed []string
+		seen := map[string]bool{}
 		for _, se := range m.Sessions {
 			for _, w := range se.Windows {
 				for _, p := range w.Panes {
-					key := m.Socket + "|" + p.ID
-					sig := sigs[p.ID]
-					if sig == "" || c.scrollSig[key] == sig {
-						continue
+					if sig := sigs[p.ID]; sig != "" && c.scrollSig[m.Socket+"|"+p.ID] != sig && !seen[p.ID] {
+						seen[p.ID] = true
+						changed = append(changed, p.ID)
 					}
-					text, err := a.Tmux.Capture(ctx, m.Socket, p.ID, n)
-					if err != nil {
-						continue
-					}
-					text = resume.MaskText(text)
-					ref, wrote, err := fs.PutScroll(a.L.ScrollDir(), text, sig)
-					if err != nil {
-						a.Log.Warn("scroll store", "err", err)
-						continue
-					}
-					c.LastBytes += wrote
-					c.scrollSig[key], c.scrollRef[key] = sig, ref
 				}
 			}
+		}
+		texts, _ := a.Tmux.CaptureMany(ctx, m.Socket, changed, n)
+		for _, pid := range changed {
+			text, ok := texts[pid]
+			if !ok {
+				continue
+			}
+			key, sig := m.Socket+"|"+pid, sigs[pid]
+			ref, wrote, err := fs.PutScroll(a.L.ScrollDir(), resume.MaskText(text), sig)
+			if err != nil {
+				a.Log.Warn("scroll store", "err", err)
+				continue
+			}
+			c.LastBytes += wrote
+			c.scrollSig[key], c.scrollRef[key] = sig, ref
 		}
 	}
 	if snap.Terminal == nil || c.TermScroll == nil {

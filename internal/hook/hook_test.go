@@ -335,3 +335,23 @@ func BenchmarkClaudeHook(b *testing.B) {
 		_ = Claude("PreToolUse", bytes.NewReader(p), d)
 	}
 }
+
+func TestNestedClaudeIgnored(t *testing.T) {
+	dir := t.TempDir()
+	parents := map[int]int{300: 200, 200: 100} // 300 (claude -p) ← 200 (bash) ← 100 (pane claude)
+	env := map[string]string{"LAZARUS_PANE_UUID": "11111111-2222-4333-8444-555555555555", "CLAUDE_PID": "100"}
+	d := Deps{Layout: fs.Layout{ConfigDir: dir, StateDir: dir}, Getenv: func(k string) string { return env[k] },
+		Argv: func(int) ([]string, error) { return []string{"claude"}, nil }, Clone: func(string, string) error { return nil },
+		Now: time.Now, Parent: func(p int) (int, error) { return parents[p], nil }, Alive: func(int) bool { return true }}
+	if err := Claude("SessionStart", strings.NewReader(`{"session_id":"parent-session","cwd":"/x"}`), d); err != nil {
+		t.Fatal(err)
+	}
+	env["CLAUDE_PID"] = "300"
+	if err := Claude("SessionStart", strings.NewReader(`{"session_id":"child-session","cwd":"/x"}`), d); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(d.Layout.PaneFile(env["LAZARUS_PANE_UUID"]))
+	if !strings.Contains(string(b), "parent-session") || strings.Contains(string(b), "child-session") {
+		t.Fatalf("nested claude took over the pane: %s", b)
+	}
+}

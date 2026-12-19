@@ -27,6 +27,25 @@ type Deps struct {
 	Clone    func(src, dst string) error
 	Now      func() time.Time
 	MaxFileB int64
+	// Parent and Alive (optional) let the hook ignore claude processes started by the pane's
+	// own claude (e.g. `claude -p` run from an agent's Bash tool inherits the pane identity).
+	Parent func(pid int) (int, error)
+	Alive  func(pid int) bool
+}
+
+// descendantOf reports whether pid is a (grand)child of anc.
+func descendantOf(pid, anc int, parent func(int) (int, error)) bool {
+	for i := 0; i < 32 && pid > 1; i++ {
+		pp, err := parent(pid)
+		if err != nil {
+			return false
+		}
+		if pp == anc {
+			return true
+		}
+		pid = pp
+	}
+	return false
 }
 
 // PaneUUID returns the pane's identity: LAZARUS_PANE_UUID, or one derived from where the pane
@@ -106,6 +125,12 @@ func Claude(event string, stdin io.Reader, d Deps) error {
 	}
 	rec.SchemaVersion = model.SchemaVersion
 	rec.PaneUUID = uuid
+	if rec.Claude != nil && rec.Claude.PID > 0 && d.Parent != nil && d.Alive != nil {
+		if cp, _ := strconv.Atoi(d.Getenv("CLAUDE_PID")); cp > 0 && cp != rec.Claude.PID &&
+			d.Alive(rec.Claude.PID) && descendantOf(cp, rec.Claude.PID, d.Parent) {
+			return nil // a nested claude run by the pane's claude: not the pane's session
+		}
+	}
 	rec.Location = model.PaneLocation{TmuxSocket: socketOf(d.Getenv("TMUX")), TmuxPane: d.Getenv("TMUX_PANE"),
 		ITermSession: d.Getenv("ITERM_SESSION_ID"), KittyWindow: d.Getenv("KITTY_WINDOW_ID"),
 		WeztermPane: d.Getenv("WEZTERM_PANE")}

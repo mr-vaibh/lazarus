@@ -2,6 +2,7 @@ package app
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -41,6 +42,7 @@ func (a *App) Cleanup() {
 			candidates[u] = r.UpdatedAt
 		}
 	}
+	var prune []string
 	for u, at := range candidates {
 		if referenced[u] || now.Sub(at) < ret {
 			continue
@@ -49,14 +51,9 @@ func (a *App) Cleanup() {
 			filepath.Join(a.L.VimDir(), u+".vim")} {
 			_ = os.Remove(p)
 		}
-		if a.P.SecretList != nil {
-			if keys, err := a.P.SecretList("lazarus/" + u + "/"); err == nil {
-				for _, k := range keys {
-					_ = a.P.Secrets.Delete(k)
-				}
-			}
-		}
+		prune = append(prune, u)
 	}
+	a.pruneSecrets(prune)
 	j := fs.Journal{Dir: a.L.JournalDir()}
 	j.Prune(now, time.Duration(a.Cfg.JournalMaxAgeH)*time.Hour, int64(a.Cfg.JournalMaxMB)<<20)
 	ents, _ := os.ReadDir(a.L.RestoreDir())
@@ -69,6 +66,33 @@ func (a *App) Cleanup() {
 	for _, e := range logs {
 		if fi, err := e.Info(); err == nil && now.Sub(fi.ModTime()) > 30*24*time.Hour {
 			_ = os.Remove(filepath.Join(a.L.RestoreLogDir(), e.Name()))
+		}
+	}
+}
+
+// pruneSecrets deletes secret-store entries of closed panes. The daemon does it in a short-lived
+// child process so the Keychain framework is never loaded into the long-running daemon (RSS).
+func (a *App) pruneSecrets(uuids []string) {
+	if len(uuids) == 0 {
+		return
+	}
+	if a.SecretsInChild {
+		cmd := exec.Command(a.Bin, append([]string{"secret", "prune"}, uuids...)...) // #nosec G204 -- our binary
+		_ = cmd.Run()
+		return
+	}
+	a.deleteSecrets(uuids)
+}
+
+func (a *App) deleteSecrets(uuids []string) {
+	if a.P.SecretList == nil {
+		return
+	}
+	for _, u := range uuids {
+		if keys, err := a.P.SecretList("lazarus/" + u + "/"); err == nil {
+			for _, k := range keys {
+				_ = a.P.Secrets.Delete(k)
+			}
 		}
 	}
 }

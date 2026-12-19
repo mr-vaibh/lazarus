@@ -45,6 +45,8 @@ type App struct {
 	Out   io.Writer
 	Err   io.Writer
 	Now   func() time.Time
+	// SecretsInChild: the daemon touches the secret store only from child processes.
+	SecretsInChild bool
 	// SleepDelay overrides the 30 s Layer 0 countdown (tests).
 	SleepDelay time.Duration
 	// TermOverride, if set, replaces terminal selection (tests).

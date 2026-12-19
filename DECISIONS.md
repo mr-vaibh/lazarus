@@ -123,4 +123,25 @@ Claude Code 2.1.311, Go 1.27.3, zsh 5.9, bash 3.2 (macOS system bash).
   tmux/claude); clean quit → `restore_on_clean_quit` (ask = notification).
 - **D17 Journal max file size** in the hook is fixed at 50 MB (reading config.toml would cost hook time); `journal_max_file_mb`
   is honoured by the daemon's pruning only.
+- **D19 Power events via notify(3), not IOKit.** Loading CoreFoundation+IOKit adds ~8 MB of (shared) RSS to the daemon,
+  which alone breaks the 15 MB budget. powerd posts `com.apple.system.powersources.percent` (state = percent | AC bit 16 |
+  valid bit 19 — verified against IOKit), `…powersources.source` and `com.apple.powermanagement.systempowerstate`;
+  libSystem's `notify_register_file_descriptor` delivers them with zero CF. Trade-off: macOS doesn't wait for us before
+  sleeping, so the snapshot on sleep is best effort (ticks get faster as the battery drops, and Layer 0 takes its final
+  snapshot *before* asking for sleep). IOKit is loaded only to call `IOPMSleepSystem` at the Layer 0 threshold.
+  Keychain access also happens only in short-lived child processes (`lazarus secret …`), never in the daemon.
+- **D20 Nested claude.** A `claude -p` started by an agent's Bash tool inherits the pane identity; the hook ignores events
+  whose `CLAUDE_PID` descends from the pane's live claude, so the interactive session is never replaced.
+- **D21 Pane identity uses `LAZARUS_PANE_PID`** (not the tty): an inherited id is kept only by the same process (`exec zsh`)
+  or when a restore hands it over. Nested shells (`zsh`, `poetry shell`) get their own id.
+- **D22 Briefing is sent once.** `launch-cmd` retries a failing claude without the briefing; continued agents start in
+  batches *after* the grace period; the launch file is consumed only when the command is printed (a Ctrl-C during the
+  waits can be retried).
+- **D23 One tmux call per server per tick for scrollback**: changed panes are captured in a single chained invocation.
+- **D24 Hook-free tmux errors.** The tmux hook redirects stderr and ends with `true`, so a missing state dir never puts an
+  error into a pane; `uninstall` also removes the hooks from running servers (`set-hook -gu …[77]`).
+- **D25 settings.json** is re-encoded without HTML escaping (other tools' `&&`/`>` stay as written); installing from a new
+  binary path replaces old Lazarus hook groups instead of adding a second set.
+- **D26 Go toolchain** pinned to 1.27.5 in go.mod (`toolchain`) for the encoding/json fix GO-2026-7038 (govulncheck); Go
+  downloads it into the module cache — nothing installed system-wide.
 - **D18 Linux:** see the Linux section (added with milestones 11–13).

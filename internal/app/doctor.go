@@ -150,6 +150,9 @@ func (a *App) cmdDoctor(ctx context.Context, _ []string) error {
 }
 
 func layer0Summary(sc map[string]string) string {
+	if s := sc["summary"]; s != "" { // Linux
+		return "Layer 0 (sleep before empty): " + s
+	}
 	return fmt.Sprintf("Layer 0 (sleep before empty): hibernatemode=%s standby=%s — %s", sc["hibernatemode"], sc["standby"],
 		map[bool]string{true: "Apple Silicon keeps memory powered in sleep; it survives as long as sleep lasts (days), not a full drain",
 			false: "see DECISIONS.md"}[runtime.GOARCH == "arm64"])

@@ -60,7 +60,6 @@ func (a *App) LaunchCmd(uuid string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("no launch for pane %s: %w", uuid, err)
 	}
-	_ = os.Remove(p)
 	var l restore.Launch
 	if err := json.Unmarshal(b, &l); err != nil || l.Agent == nil {
 		return "", fmt.Errorf("bad launch file: %v", err)
@@ -75,7 +74,11 @@ func (a *App) LaunchCmd(uuid string) (string, error) {
 	briefing := ""
 	if al.Continue {
 		if sess != nil {
-			sleepUntil(sess.GraceUntil)
+			// continued agents keep their batch spacing after the grace period
+			sleepUntil(sess.GraceUntil.Add(time.Duration(al.StartAt * float64(time.Second))))
+		}
+		if al.Transcript {
+			waitNetwork(time.Duration(a.Cfg.NetworkWaitS) * time.Second)
 		}
 		if a.held(sess) {
 			fmt.Fprintln(a.Err, "lazarus: hold is on — resuming without continuing")
@@ -94,7 +97,7 @@ func (a *App) LaunchCmd(uuid string) (string, error) {
 			}
 		}
 	}
-	if al.Transcript || al.Continue {
+	if !al.Continue && al.Transcript {
 		waitNetwork(time.Duration(a.Cfg.NetworkWaitS) * time.Second)
 	}
 	if a.claudeRunning(al.SessionID) {
@@ -108,10 +111,14 @@ func (a *App) LaunchCmd(uuid string) (string, error) {
 			_ = cmd.Process.Release()
 		}
 	}
+	_ = os.Remove(p) // consumed only now: an interrupted wait can be retried
 	argv := restore.ResumeArgv(a.Agent, al, briefing)
 	run := restore.QuoteArgs(argv)
+	// Retries never resend the briefing (it may already have been delivered: once per crash).
+	retry := restore.QuoteArgs(restore.ResumeArgv(a.Agent, al, ""))
 	if al.Stdout != "" {
 		run += " >> " + restore.Quote(al.Stdout) + " 2>&1"
+		retry += " >> " + restore.Quote(al.Stdout) + " 2>&1"
 	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "builtin cd -- %s 2>/dev/null\n", shellstate.AnsiQuote(al.Cwd))
@@ -119,11 +126,11 @@ func (a *App) LaunchCmd(uuid string) (string, error) {
 		sb.WriteString("printf '\\033[1;33m%s\\033[0m\\n' " + shellstate.AnsiQuote("Lazarus: transcript for "+al.SessionID+" is missing; starting a new claude here.") + "\n")
 	}
 	// Retry a claude that exits with an error within 10 s, twice, with a growing delay (§10.3).
-	fmt.Fprintf(&sb, "_lz_try=0; while :; do _lz_t0=$SECONDS; %s; _lz_rc=$?; "+
+	fmt.Fprintf(&sb, "_lz_try=0; while :; do _lz_t0=$SECONDS; if [ $_lz_try -eq 0 ]; then %s; else %s; fi; _lz_rc=$?; "+
 		"if [ $_lz_rc -eq 0 ] || [ $((SECONDS - _lz_t0)) -gt 10 ] || [ $_lz_try -ge 2 ]; then break; fi; "+
 		"_lz_try=$((_lz_try + 1)); printf 'Lazarus: claude exited (%%s); retrying in %%ss\\n' $_lz_rc $((_lz_try * 5)); sleep $((_lz_try * 5)); "+
 		"done; [ $_lz_rc -ne 0 ] && [ $_lz_try -ge 2 ] && printf 'Lazarus: claude keeps failing; check your network and run it again with ↑\\n'; "+
-		"unset _lz_try _lz_t0 _lz_rc\n", run)
+		"unset _lz_try _lz_t0 _lz_rc\n", run, retry)
 	return sb.String(), nil
 }
 

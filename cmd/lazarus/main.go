@@ -43,6 +43,6 @@ func main() {
 func hookDeps() hook.Deps {
 	return hook.Deps{
 		Layout: fs.DefaultLayout(), Getenv: os.Getenv, Argv: procArgv, Clone: clone, Now: time.Now,
-		MaxFileB: 50 << 20,
+		MaxFileB: 50 << 20, Parent: procParent, Alive: procAlive,
 	}
 }

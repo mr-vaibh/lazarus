@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/mr-vaibh/lazarus/internal/core/model"
 )
@@ -363,6 +364,9 @@ func (st *Store) GCSections(kept []Manifest) int {
 	return sweep(st.L.BlobsDir(), live)
 }
 
+// gcMinAge protects freshly written blobs from a concurrent GC (tests set it to 0).
+var gcMinAge = 10 * time.Minute
+
 func sweep(dir string, live map[string]bool) int {
 	n := 0
 	subs, _ := os.ReadDir(dir)
@@ -373,6 +377,10 @@ func sweep(dir string, live map[string]bool) int {
 		files, _ := os.ReadDir(filepath.Join(dir, sd.Name()))
 		for _, f := range files {
 			if strings.HasPrefix(f.Name(), ".") || live[f.Name()] {
+				continue
+			}
+			// Another process may have just written this blob for a manifest it hasn't saved yet.
+			if fi, err := f.Info(); err == nil && time.Since(fi.ModTime()) < gcMinAge {
 				continue
 			}
 			if os.Remove(filepath.Join(dir, sd.Name(), f.Name())) == nil {

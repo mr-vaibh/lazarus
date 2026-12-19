@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/mr-vaibh/lazarus/internal/adapters/mux/tmux"
 	"github.com/mr-vaibh/lazarus/internal/adapters/shell/zsh"
 	"github.com/mr-vaibh/lazarus/internal/core/snapshot"
 	"github.com/mr-vaibh/lazarus/internal/store/fs"
@@ -138,12 +139,23 @@ for (( i = 0; i < 2000; i++ )); do _lz_precmd; done
 float t1=$EPOCHREALTIME
 print -r -- "BENCH_US $(( (t1 - t0) * 1e6 / 2000 ))"
 `
-	cmd := exec.Command("zsh", "-i")                                                                                                            // #nosec G204
-	cmd.Env = []string{"ZDOTDIR=" + zd, "HOME=" + zd, "PATH=/usr/bin:/bin", "TERM=dumb", "LAZARUS_PANE_UUID=bench-prompt", "LAZARUS_PANE_TTY="} // fixed id
-	cmd.Stdin = strings.NewReader(script)
-	var outb bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &outb, &outb
-	forks, err := runCountingForks(cmd)
+	run := func(script string) (int, string, error) {
+		cmd := exec.Command("zsh", "-i") // #nosec G204
+		cmd.Env = []string{"ZDOTDIR=" + zd, "HOME=" + zd, "PATH=/usr/bin:/bin", "TERM=dumb", "LAZARUS_PANE_UUID=bench-prompt", "LAZARUS_PANE_PID="}
+		cmd.Stdin = strings.NewReader(script)
+		var b bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &b, &b
+		n, err := runCountingForks(cmd)
+		return n, b.String(), err
+	}
+	// Baseline: the same shell doing everything except the 2000 prompt hooks.
+	base, _, berr := run(strings.Replace(script, "_lz_precmd; done", ":; done", 1))
+	forksAll, outStr, err := run(script)
+	forks := forksAll - base
+	if berr != nil {
+		err = berr
+	}
+	outb := bytes.NewBufferString(outStr)
 	us := -1.0
 	for _, ln := range strings.Split(outb.String(), "\n") {
 		if i := strings.Index(ln, "BENCH_US "); i >= 0 {
@@ -164,7 +176,9 @@ print -r -- "BENCH_US $(( (t1 - t0) * 1e6 / 2000 ))"
 
 func (a *App) benchSnapshot(ctx context.Context, tmp, sock string, panes int) []BenchResult {
 	t := func(args ...string) error {
-		return exec.Command("tmux", append([]string{"-S", sock, "-f", "/dev/null"}, args...)...).Run() // #nosec G204
+		c := exec.Command("tmux", append([]string{"-S", sock, "-f", "/dev/null"}, args...)...) // #nosec G204
+		c.Env = append(os.Environ(), "SHELL=/bin/sh", "ENV=/dev/null")                         // quiet panes, no rc files
+		return c.Run()
 	}
 	if err := t("new-session", "-d", "-s", "bench", "-x", "250", "-y", "80"); err != nil {
 		return []BenchResult{{Metric: "snapshot", Value: "tmux unavailable: " + err.Error()}}
@@ -179,9 +193,10 @@ func (a *App) benchSnapshot(ctx context.Context, tmp, sock string, panes int) []
 	b := *a
 	b.L = fs.Layout{ConfigDir: tmp, StateDir: tmp}
 	b.store = &fs.Store{L: b.L, Keep: 50}
-	tm := *a.Tmux
+	tm := tmux.New()
 	tm.Sockets = []string{sock}
-	b.Tmux = &tm
+	tm.IsSecretName, tm.LooksSecret = a.Tmux.IsSecretName, a.Tmux.LooksSecret
+	b.Tmux = tm
 	_ = b.L.EnsureDirs()
 	col := NewCollector(&b)
 	_, _ = col.SaveNow(ctx, snapshot.Dirty{Full: true, Scroll: true}) // warm-up
@@ -214,12 +229,13 @@ func (a *App) benchIdle(env []string, tmp string, idle time.Duration) []BenchRes
 	if err := cmd.Start(); err != nil {
 		return []BenchResult{{Metric: "idle daemon", Value: err.Error()}}
 	}
-	// let it take its startup snapshot, then measure from a baseline
-	time.Sleep(3 * time.Second)
+	// let it take its startup snapshot and settle, then measure from a baseline
+	time.Sleep(15 * time.Second)
 	st0 := readStatus(tmp)
 	du0 := dirBytes(tmp)
 	time.Sleep(idle)
 	st1 := readStatus(tmp)
+	rssNow := currentRSSKB(cmd.Process.Pid)
 	_ = cmd.Process.Signal(syscall.SIGTERM)
 	_ = cmd.Wait()
 	var ru *syscall.Rusage
@@ -227,9 +243,14 @@ func (a *App) benchIdle(env []string, tmp string, idle time.Duration) []BenchRes
 		ru, _ = cmd.ProcessState.SysUsage().(*syscall.Rusage)
 	}
 	var res []BenchResult
-	if ru != nil {
-		rss := float64(rssKB(ru.Maxrss)) / 1024
-		res = append(res, BenchResult{Metric: "daemon memory (max RSS)", Budget: "< 15 MB", Value: fmt.Sprintf("%.1f MB", rss), Pass: rss < 15})
+	if rssNow > 0 {
+		rss := float64(rssNow) / 1024
+		peak := 0.0
+		if ru != nil {
+			peak = float64(rssKB(ru.Maxrss)) / 1024
+		}
+		res = append(res, BenchResult{Metric: "daemon memory (RSS), idle", Budget: "< 15 MB", Value: fmt.Sprintf("%.1f MB", rss),
+			Pass: rss < 15, Note: fmt.Sprintf("peak %.1f MB during the startup snapshot", peak)})
 	}
 	h := idle.Hours()
 	cpuIdle := (st1.CPUUser + st1.CPUSys) - (st0.CPUUser + st0.CPUSys)
@@ -299,4 +320,14 @@ func (a *App) benchLive() []BenchResult {
 		res = append(res, BenchResult{Metric: "energy impact (top POWER)", Budget: "≈ 0", Value: e, Pass: true})
 	}
 	return res
+}
+
+// currentRSSKB reads a process's resident set size (ps is fine here: bench is not a hot path).
+func currentRSSKB(pid int) int64 {
+	out, err := exec.Command("ps", "-o", "rss=", "-p", strconv.Itoa(pid)).Output() // #nosec G204
+	if err != nil {
+		return 0
+	}
+	n, _ := strconv.ParseInt(strings.TrimSpace(string(out)), 10, 64)
+	return n
 }

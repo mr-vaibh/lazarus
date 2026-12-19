@@ -618,6 +618,8 @@ func (a *App) cmdSecret(args []string) error {
 		return a.P.Secrets.Delete(secretKey(args[1], args[2]))
 	case "env":
 		fmt.Fprint(a.Out, a.SecretEnv(args[1]))
+	case "prune":
+		a.deleteSecrets(args[1:])
 	default:
 		return fmt.Errorf("unknown secret command %q", args[0])
 	}
