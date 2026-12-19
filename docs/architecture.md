@@ -10,7 +10,7 @@ Kept in sync with spec §7–§8. Decisions and verified facts are in [DECISIONS
  zsh/bash prompt ──────► builtins only: state/shell/<uuid>.env (on change), state/history/<uuid> (per command)
  tmux set-hook ────────► run-shell printf > state/dirty/tmux.<socket>      (no Lazarus process at all)
  iTerm2 API ───────────► notifications over one long-lived websocket (daemon)
- IOKit / UPower+logind ► battery %, AC, will-sleep, did-wake
+ notify(3) / UPower+logind ► battery %, AC, sleep/wake (macOS: no CoreFoundation in the daemon)
  kqueue / inotify ─────► state/panes, state/shell, state/dirty, terminal API socket
                                    │
                                    ▼

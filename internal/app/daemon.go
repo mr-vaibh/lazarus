@@ -345,7 +345,10 @@ func (a *App) Daemon(ctx context.Context) error {
 			}
 			if !now.Before(nextTick) {
 				nextTick = now.Add(a.Cfg.TickFor(power))
+				// The tick saves right away (no extra debounce wakeup), together with anything pending.
 				eng.Mark(snapshot.Dirty{Scroll: true}, now)
+				save(eng.Take(now))
+				writeStatus()
 				if term != nil && !termUp {
 					if _, err := os.Stat(sockPath); err == nil {
 						connectTerm()
