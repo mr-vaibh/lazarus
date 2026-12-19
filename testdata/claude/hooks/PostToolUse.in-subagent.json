@@ -1,0 +1,28 @@
+{
+  "session_id": "85ded251-d139-4373-9f70-9962da9845cd",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/85ded251-d139-4373-9f70-9962da9845cd.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "prompt_id": "589624ed-312f-4788-b0c9-3d53e1937289",
+  "permission_mode": "acceptEdits",
+  "agent_id": "a90182435dd81f37b",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/private/tmp/claude-502/lazarus-verify/work/b.txt",
+    "content": "x"
+  },
+  "tool_response": {
+    "type": "create",
+    "filePath": "/private/tmp/claude-502/lazarus-verify/work/b.txt",
+    "content": "x",
+    "structuredPatch": [],
+    "originalFile": null,
+    "userModified": false
+  },
+  "tool_use_id": "toolu_01MmKmvrPGmJTBnKR1SdeaoW",
+  "duration_ms": 7
+}

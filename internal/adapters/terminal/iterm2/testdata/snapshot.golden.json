@@ -1,0 +1,73 @@
+{
+  "app": "iterm2",
+  "windows": [
+    {
+      "id": "pty-E15E2495-E3BF-49CC-8E39-48EBC64E3A57",
+      "number": 1,
+      "frame": {
+        "x": 120,
+        "y": 151,
+        "w": 994,
+        "h": 629
+      },
+      "title_override": "LZ test window",
+      "tabs": [
+        {
+          "id": "43",
+          "title_override": "LZ test tab",
+          "root": {
+            "vertical": true,
+            "children": [
+              {
+                "session": {
+                  "id": "F46AD959-354B-4BC5-983A-D6A876A68596",
+                  "auto_name": "New Profile",
+                  "profile": "New Profile",
+                  "font_size": 11,
+                  "cols": 59,
+                  "rows": 38,
+                  "tty": "/dev/ttys009",
+                  "cwd": "/Users/tester"
+                }
+              },
+              {
+                "children": [
+                  {
+                    "session": {
+                      "id": "DFCC8C20-4842-423D-998F-2F19E8647ECD",
+                      "name_override": "lz-named",
+                      "auto_name": "lz-named",
+                      "profile": "New Profile",
+                      "badge": "LZB",
+                      "tab_color": "#ff8000",
+                      "font_size": 11,
+                      "cols": 80,
+                      "rows": 18,
+                      "tty": "/dev/ttys012",
+                      "cwd": "/Users/tester"
+                    }
+                  },
+                  {
+                    "session": {
+                      "id": "0FDCE0EA-DFD4-470F-9BF3-1823C84DFEB8",
+                      "auto_name": "New Profile",
+                      "profile": "New Profile",
+                      "font_size": 11,
+                      "cols": 80,
+                      "rows": 18,
+                      "tty": "/dev/ttys013",
+                      "cwd": "/Users/tester"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "active_session": "0FDCE0EA-DFD4-470F-9BF3-1823C84DFEB8"
+        }
+      ],
+      "selected_tab": 0
+    }
+  ],
+  "focused_window": "pty-E15E2495-E3BF-49CC-8E39-48EBC64E3A57"
+}

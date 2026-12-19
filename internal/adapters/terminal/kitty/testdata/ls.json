@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1, "platform_window_id": 41943047, "is_active": true, "is_focused": true, "last_focused": true,
+    "wm_class": "kitty", "wm_name": "kitty", "background_opacity": 1.0,
+    "tabs": [
+      {
+        "id": 1, "is_focused": true, "is_active": true, "title": "nvim main.go",
+        "layout": "splits",
+        "layout_state": {"pairs": {"horizontal": true, "bias": 0.5, "one": 1, "two": {"horizontal": false, "bias": 0.5, "one": 2, "two": 3}}},
+        "layout_opts": {"default_axis_is_horizontal": true}, "enabled_layouts": ["splits", "stack"],
+        "groups": [{"id": 1, "windows": [1]}, {"id": 2, "windows": [2, 5]}, {"id": 3, "windows": [3]}],
+        "active_window_history": [3, 1],
+        "windows": [
+          {"id": 1, "is_focused": true, "is_active": true, "title": "nvim main.go", "pid": 1001, "cwd": "/home/u/src",
+           "cmdline": ["/usr/bin/zsh"], "env": {"LAZARUS_PANE_UUID": "uuid-env"}, "user_vars": {},
+           "foreground_processes": [{"pid": 1010, "cmdline": ["nvim", "main.go"], "cwd": "/home/u/src"}],
+           "at_prompt": false, "columns": 100, "lines": 50, "is_self": false},
+          {"id": 2, "is_focused": false, "is_active": false, "title": "zsh", "pid": 1002, "cwd": "/tmp",
+           "cmdline": ["/usr/local/bin/lazarus", "pane-exec", "uuid-cmd"], "env": {}, "user_vars": {},
+           "foreground_processes": [], "at_prompt": true, "columns": 99, "lines": 25},
+          {"id": 5, "is_focused": false, "is_active": false, "title": "hints", "pid": 1005, "cwd": "/tmp",
+           "cmdline": ["kitten", "hints"], "env": {}, "user_vars": {}, "foreground_processes": [], "at_prompt": false, "columns": 99, "lines": 25},
+          {"id": 3, "is_focused": false, "is_active": false, "title": "htop", "pid": 1003, "cwd": "/var",
+           "cmdline": ["/bin/bash"], "env": {}, "user_vars": {"lazarus_pane": "uuid-var"},
+           "foreground_processes": [], "at_prompt": false, "columns": 99, "lines": 24}
+        ]
+      },
+      {
+        "id": 2, "is_focused": false, "is_active": false, "title": "build", "layout": "tall",
+        "layout_state": {}, "groups": [{"id": 4, "windows": [4]}, {"id": 6, "windows": [6]}, {"id": 7, "windows": [7]}],
+        "windows": [
+          {"id": 4, "is_active": true, "title": "make", "pid": 1004, "cwd": "/w", "cmdline": ["zsh"], "env": {}, "columns": 80, "lines": 40},
+          {"id": 6, "is_active": false, "title": "a", "pid": 1006, "cwd": "/w", "cmdline": ["zsh"], "env": {}, "columns": 80, "lines": 20},
+          {"id": 7, "is_active": false, "title": "b", "pid": 1007, "cwd": "/w", "cmdline": ["zsh"], "env": {}, "columns": 80, "lines": 19}
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2, "is_active": false, "is_focused": false,
+    "tabs": [
+      {"id": 3, "is_active": true, "title": "solo", "layout": "stack", "groups": [{"id": 8, "windows": [8]}],
+       "windows": [{"id": 8, "is_active": true, "title": "solo", "pid": 1008, "cwd": "/", "cmdline": ["zsh"], "env": {}, "columns": 80, "lines": 24}]}
+    ]
+  }
+]

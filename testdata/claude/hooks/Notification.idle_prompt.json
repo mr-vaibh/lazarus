@@ -1,0 +1,10 @@
+{
+  "session_id": "c9aba165-b5e0-43c6-989a-2a2d618e0a23",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23/scratchpad",
+  "prompt_id": "a0bf1bd1-0ff5-4fbb-88e6-d4b8edbf4abe",
+  "hook_event_name": "Notification",
+  "message": "Claude is waiting for your input",
+  "notification_type": "idle_prompt"
+}

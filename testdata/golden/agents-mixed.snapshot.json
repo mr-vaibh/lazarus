@@ -1,0 +1,511 @@
+{
+ "boot_id": "boot-A",
+ "created_at": "2026-12-19T09:59:30Z",
+ "id": "20261219T095930.000Z",
+ "mux": [
+  {
+   "sessions": [
+    {
+     "created": 1,
+     "id": "$0",
+     "name": "agents",
+     "windows": [
+      {
+       "automatic_rename": true,
+       "id": "@0",
+       "index": 0,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "working",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%0",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000000"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@1",
+       "index": 1,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "waiting",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%1",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000001"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@2",
+       "index": 2,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "idle",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%2",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000002"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@3",
+       "index": 3,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "headless-run",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%3",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000003"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@4",
+       "index": 4,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "headless-done",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%4",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000004"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@5",
+       "index": 5,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "no-transcript",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%5",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000005"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@6",
+       "index": 6,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "already-continued",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%6",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000006"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@7",
+       "index": 7,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "git-push",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%7",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000007"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@8",
+       "index": 8,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "dev-server",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%8",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000008"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@9",
+       "index": 9,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "one-off",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%9",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000009"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@10",
+       "index": 10,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "editor",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%10",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000010"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@11",
+       "index": 11,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "plain-shell",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%11",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000011"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@12",
+       "index": 12,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "gone-cwd",
+       "panes": [
+        {
+         "cwd": "/home/me/repo",
+         "id": "%12",
+         "index": 0,
+         "pane_uuid": "44444444-0000-4000-8000-000000000012"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "socket": "/private/tmp/tmux-501/default"
+  }
+ ],
+ "panes": {
+  "44444444-0000-4000-8000-000000000000": {
+   "activity": {
+    "in_flight_subagents": {
+     "toolu_3": {
+      "id": "toolu_3",
+      "name": "Agent",
+      "started_at": "2026-12-19T09:59:30Z",
+      "summary": "find all callers"
+     }
+    },
+    "in_flight_tools": {
+     "toolu_1": {
+      "id": "toolu_1",
+      "name": "Bash",
+      "started_at": "2026-12-19T09:59:30Z",
+      "summary": "go test ./..."
+     },
+     "toolu_2": {
+      "file_path": "/home/me/repo/up.go",
+      "id": "toolu_2",
+      "name": "Edit",
+      "started_at": "2026-12-19T09:59:30Z",
+      "summary": "/home/me/repo/up.go"
+     }
+    },
+    "prompt_excerpt": "add retries to the uploader",
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--model",
+     "opus"
+    ],
+    "children": [
+     {
+      "argv": [
+       "/bin/zsh",
+       "-c",
+       "OPENAI_KEY=sk-ant-api03-Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2Ji1Hg0FeDcBaQ7 npm run dev"
+      ],
+      "cwd": "/home/me/repo/web",
+      "pid": 9100
+     }
+    ],
+    "cwd": "/home/me/repo",
+    "permission_mode": "acceptEdits",
+    "pid": 9000,
+    "session_id": "5e550000-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550000-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000000",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000001": {
+   "activity": {
+    "message": "Claude needs your permission",
+    "prompt_excerpt": "deploy the docs site",
+    "state": "waiting_for_me",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--model",
+     "opus"
+    ],
+    "cwd": "/home/me/repo",
+    "permission_mode": "default",
+    "pid": 9000,
+    "session_id": "5e550001-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550001-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000001",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000002": {
+   "activity": {
+    "state": "idle",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--dangerously-skip-permissions"
+    ],
+    "cwd": "/home/me/repo",
+    "permission_mode": "bypassPermissions",
+    "pid": 9000,
+    "session_id": "5e550002-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550002-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000002",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000003": {
+   "activity": {
+    "prompt_excerpt": "nightly triage",
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "-p",
+     "--output-format",
+     "stream-json"
+    ],
+    "cwd": "/home/me/repo",
+    "headless": true,
+    "pid": 9000,
+    "session_id": "5e550003-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550003-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000003",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000004": {
+   "activity": {
+    "state": "idle",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "-p"
+    ],
+    "cwd": "/home/me/repo",
+    "headless": true,
+    "pid": 9000,
+    "session_id": "5e550004-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550004-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000004",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000005": {
+   "activity": {
+    "prompt_excerpt": "lost transcript",
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--model",
+     "opus"
+    ],
+    "cwd": "/home/me/repo",
+    "pid": 9000,
+    "session_id": "5e550005-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550005-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000005",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000006": {
+   "activity": {
+    "prompt_excerpt": "continued already",
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--model",
+     "opus"
+    ],
+    "cwd": "/home/me/repo",
+    "pid": 9000,
+    "session_id": "5e550006-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550006-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000006",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "44444444-0000-4000-8000-000000000012": {
+   "activity": {
+    "state": "idle",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude",
+     "--model",
+     "opus"
+    ],
+    "cwd": "/home/me/deleted-repo",
+    "pid": 9000,
+    "session_id": "5e550012-0000-4000-8000-000000000000",
+    "started_at": "2026-12-19T09:59:30Z",
+    "transcript_path": "/home/me/.claude/projects/x/5e550012-0000-4000-8000-000000000000.jsonl"
+   },
+   "location": {},
+   "pane_uuid": "44444444-0000-4000-8000-000000000012",
+   "updated_at": "2026-12-19T09:59:30Z"
+  }
+ },
+ "programs": {
+  "44444444-0000-4000-8000-000000000000": {
+   "kind": "claude"
+  },
+  "44444444-0000-4000-8000-000000000001": {
+   "kind": "claude"
+  },
+  "44444444-0000-4000-8000-000000000002": {
+   "kind": "claude"
+  },
+  "44444444-0000-4000-8000-000000000003": {
+   "kind": "headless"
+  },
+  "44444444-0000-4000-8000-000000000004": {
+   "kind": "headless"
+  },
+  "44444444-0000-4000-8000-000000000005": {
+   "kind": "claude"
+  },
+  "44444444-0000-4000-8000-000000000006": {
+   "kind": "claude"
+  },
+  "44444444-0000-4000-8000-000000000007": {
+   "job": [
+    {
+     "argv": [
+      "git",
+      "push",
+      "origin",
+      "main"
+     ],
+     "pid": 1
+    }
+   ],
+   "kind": "program"
+  },
+  "44444444-0000-4000-8000-000000000008": {
+   "job": [
+    {
+     "argv": [
+      "node",
+      "/home/me/repo/node_modules/.bin/next",
+      "dev"
+     ],
+     "pid": 2
+    }
+   ],
+   "kind": "program"
+  },
+  "44444444-0000-4000-8000-000000000009": {
+   "job": [
+    {
+     "argv": [
+      "make",
+      "test"
+     ],
+     "pid": 3
+    }
+   ],
+   "kind": "program"
+  },
+  "44444444-0000-4000-8000-000000000010": {
+   "job": [
+    {
+     "argv": [
+      "nvim",
+      "main.go"
+     ],
+     "pid": 4
+    }
+   ],
+   "kind": "editor"
+  },
+  "44444444-0000-4000-8000-000000000011": {
+   "kind": "shell"
+  },
+  "44444444-0000-4000-8000-000000000012": {
+   "kind": "claude"
+  }
+ },
+ "restored_in_boot": null,
+ "schema_version": 1,
+ "terminal_running": true
+}

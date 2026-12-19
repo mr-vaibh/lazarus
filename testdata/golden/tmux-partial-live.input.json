@@ -1,0 +1,48 @@
+{
+ "dirs": [
+  "/w"
+ ],
+ "live": {
+  "ClaudeAlive": {
+   "22222222-0000-4000-8000-000000000001": true
+  },
+  "Mux": {
+   "/private/tmp/tmux-501/default": {
+    "buffers": [
+     {
+      "data": "already there",
+      "name": "buffer0"
+     }
+    ],
+    "sessions": [
+     {
+      "name": "work",
+      "windows": [
+       {
+        "index": 0,
+        "panes": [
+         {
+          "id": "%1"
+         }
+        ]
+       },
+       {
+        "index": 5,
+        "panes": [
+         {
+          "id": "%4"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "socket": "/private/tmp/tmux-501/default"
+   }
+  }
+ },
+ "transcripts": [
+  "aaaaaaaa-1111-2222-3333-444444444444",
+  "bbbbbbbb-1111-2222-3333-444444444444"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "session_id": "c9aba165-b5e0-43c6-989a-2a2d618e0a23",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23/scratchpad",
+  "prompt_id": "1aec9a86-018f-4b04-80a0-c6d6d26de8d0",
+  "hook_event_name": "PreModelSwitch",
+  "from_model": "claude-haiku-5-5",
+  "to_model": "claude-sonnet-5-5",
+  "requested_model": "sonnet",
+  "source": "command",
+  "context_tokens": 41789,
+  "prompt_cache_warm": true,
+  "cache_ttl": "1h",
+  "estimated_cache_write_usd": 0.1672,
+  "pricing": "catalog"
+}

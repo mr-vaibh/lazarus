@@ -1,0 +1,42 @@
+Restore plan for snapshot 20261219T095930.000Z
+
+== terminal
+  new window w1 (tab t2, session s3) frame=0,25 1440x875: /usr/local/bin/lazarus pane-exec 33333333-0000-4000-8000-000000000001
+  split s4 right of s3: /usr/local/bin/lazarus pane-exec 33333333-0000-4000-8000-000000000002
+  split s5 below s4: /usr/local/bin/lazarus pane-exec 33333333-0000-4000-8000-000000000003
+  set pane sizes in tab t2
+  session s3 props {Name:server Badge:API TabColor:#ff0000 Profile: FontSize:0}
+  session s5 props {Name: Badge: TabColor: Profile:Hotkey FontSize:14}
+  tab t2 title "api"
+  focus session s5
+  new tab t6 in w1 (session s7): /usr/local/bin/lazarus pane-exec 33333333-0000-4000-8000-000000000004
+  new tab t8 in w1 (session s9): /usr/local/bin/lazarus pane-exec 37c7ca34-fce9-29fa-f939-348892aa8658
+  window w1 title "Main"
+  select tab t2
+  keep w10 (still open: LIVE-W2) window 2 still open
+  keep 33333333-0000-4000-8000-000000000007 (still open: LIVE-S7) tab still open
+  new tab t11 in w10 (session s12): /usr/local/bin/lazarus pane-exec 33333333-0000-4000-8000-000000000008
+  focus session s12
+  focus session s5
+
+== panes
+  [33333333] terminal session S1 (shell)
+  [33333333] terminal session S2 (shell)
+      cd -- /home/me/svc
+  [33333333] terminal session S3 (program)
+    > if /usr/local/bin/lazarus gate 33333333-0000-4000-8000-000000000003; then
+    >   PORT=8080 npm run dev
+    > else
+    >   print -z -- 'PORT=8080 npm run dev'
+    > fi
+  [33333333] terminal session S4 (program)
+    > tmux -S /private/tmp/tmux-501/default attach-session -t work
+  [37c7ca34] terminal session S6 (shell)
+      command cat -- /state/restore/37c7ca34-fce9-29fa-f939-348892aa8658.scroll
+  [33333333] terminal session S8 (shell)
+      cd -- /home/me/notes
+
+== summary
+  1 windows, 4 tabs, 6 panes, 0 tmux sessions, 0 Claude sessions
+  restart (1): PORT=8080 npm run dev
+  warning: window 2 tab 3: no sessions saved; skipped

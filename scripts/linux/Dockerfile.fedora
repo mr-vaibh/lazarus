@@ -1,0 +1,10 @@
+# Lazarus Linux test image (Fedora). No Go toolchain: test binaries are cross-built on the
+# host and mounted read-only at /work. gnome-keyring is only used to test Secret Service.
+FROM fedora:41
+ENV LANG=C.UTF-8
+RUN dnf -y install --setopt=install_weak_deps=False \
+      tmux zsh bash procps-ng strace dbus-daemon dbus-tools gnome-keyring util-linux shadow-utils \
+    && dnf clean all \
+    && useradd -m -s /bin/zsh tester
+USER tester
+WORKDIR /home/tester

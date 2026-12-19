@@ -1,0 +1,126 @@
+# Decisions
+
+One short entry per decision and per [VERIFY] result. Newest facts win; the spec is v4 (final).
+Machine verified on: macOS 27.0.1 (26A434), Apple Silicon (arm64), iTerm2 3.6.10, tmux 3.6a,
+Claude Code 2.1.311, Go 1.27.3, zsh 5.9, bash 3.2 (macOS system bash).
+
+## Project
+
+- **D1 Repo location.** `~/Developer/lazarus` (the folder this build session was opened in), not `~/code/lazarus`.
+  Module path `github.com/mr-vaibh/lazarus` (the GitHub repo the owner gave). Nothing is pushed.
+- **D2 Binary location.** `make install` copies to `~/.local/bin/lazarus` (user-level, already on PATH). No system-wide install.
+
+## [VERIFY] results — Claude Code (details: docs/research/claude-code.md, fixtures: testdata/claude/hooks/)
+
+- **V1 Hook events.** SessionStart, SessionEnd, UserPromptSubmit, Stop, Notification, SubagentStop, PreToolUse,
+  PostToolUse all exist. We also register **PostToolUseFailure** (a failed tool fires it *instead of* PostToolUse —
+  without it a failed tool would stay "in flight") and **PostModelSwitch** (records `/model`).
+  An unknown event name makes interactive Claude stop at a settings-warning dialog, so `install` only registers
+  events known to the installed version.
+- **V2 Payload fields.** `session_id`, `transcript_path`, `cwd`, `hook_event_name` everywhere; `permission_mode` on prompt/tool/stop
+  events (not on SessionStart/End/Notification); `tool_use_id` on Pre/Post tool events (so parallel tools are keyed by it);
+  Notification has `notification_type` (`permission_prompt`, `idle_prompt`, …); SubagentStop has `agent_id`, `agent_type`
+  (internal helpers send `agent_type:""`, ignored).
+- **V3 Subagent tool name** is `Agent` in hooks (older name `Task`; both handled). File-writing tools: Write, Edit, NotebookEdit
+  (no MultiEdit in 2.1.311; still handled if it appears).
+- **V4 Matcher.** Omitted matcher = all tools. Hooks are synchronous; default timeout 600 s; we set 5 s.
+- **V5 Environment.** Hooks inherit claude's full environment (`LAZARUS_PANE_UUID`, `TMUX_PANE`, `ITERM_SESSION_ID`, …) and get
+  `CLAUDE_PID`. The hook's parent is claude itself. Claude is a **native binary** (not node): argv is read directly.
+- **V6 Resume.** `claude --resume <id>` keeps the same session id (`--fork-session` would change it). Interactive resume
+  **accepts a prompt argument**, so the briefing is passed as `-- "<briefing>"` (no screen scraping needed).
+  `-p --resume <id> "<prompt>"` works for headless runs.
+- **V7 Permission mode is not restored by resume** → we record `permission_mode` from hooks and add `--permission-mode <m>`
+  (omitted for `default`, and for `bypassPermissions` when `--dangerously-skip-permissions` is already in the flags).
+  The model *is* restored by resume; we add `--model` only after a `/model` switch was seen (PostModelSwitch).
+- **V8 `/clear`** fires SessionEnd(reason=clear) then SessionStart(source=clear) with a **new** id in the same process →
+  the newest id wins (acceptance test 3). Power loss fires no SessionEnd.
+- **V9 Transcripts** live at `~/.claude/projects/<slug>/<id>.jsonl`; we use the hook's `transcript_path` rather than computing the slug.
+
+## [VERIFY] results — iTerm2 (details: docs/research/iterm2.md)
+
+- **V10 API.** Websocket on the Unix socket `~/Library/Application Support/iTerm2/private/socket`, subprotocol
+  `api.iterm2.com`, header `x-iterm2-library-version: python 2.13` accepted (protocol 1.11). TCP port 1912 is gone in 3.6.
+  `api.proto` from tag v3.6.10 (proto2, no go_package) → Go code generated into `internal/adapters/terminal/iterm2/pb`.
+- **V11 Auth.** `osascript -e 'tell application "iTerm2" to request cookie and key for app named "Lazarus"'`.
+  Cookies are **single-use**: the daemon keeps one long-lived connection and redials with a fresh cookie.
+  First use triggers macOS Automation consent and iTerm2's "Allow API access" — `lazarus doctor` triggers both on purpose.
+- **V12 Names.** Hand-set tab/window titles = `titleOverrideFormat` (empty = automatic, so automatic titles stay automatic).
+  Session "hand-set name" is a heuristic: `autoNameFormat` differs from the profile name.
+- **V13 No minimized-window API** → minimised state is not restored. Window frames are global Cocoa points; no Space/display id
+  (windows come back on the current Space, as the spec already accepts).
+- **V14 New sessions run a command** via custom profile properties (`Custom Command`=Yes, `Command`=quoted argv): restored
+  sessions run `lazarus pane-exec <uuid>`, which execs the login shell with the pane's identity. Pane sizes are set with
+  SetTabLayout (tree must match the live tree exactly).
+- **V15 iTerm2's own window restoration.** `NSQuitAlwaysKeepsWindows` is unset on this Mac and iTerm2 follows the system
+  "Reopen windows" setting; `doctor` warns if iTerm2 would restore its own windows (double restore). Changing it needs `defaults write` → asked, not done.
+
+## [VERIFY] results — tmux 3.6a
+
+- **V16 Hooks.** All spec'd hook names exist; we also use `window-layout-changed`, `after-rename-window/session`, `pane-died`.
+  Hooks use a fixed array index (`[77]`) so re-sourcing the config never duplicates them.
+- **V17 `=name` exact-match targets are rejected** by several 3.6 commands ("no such session: =x"). Option/env queries use
+  `$id`/`@id`/`%id`; restore commands use plain `name:index` targets.
+- **V18 `new-session -e`** sets the *session* environment (inherited by every later pane) → restore immediately unsets
+  `LAZARUS_PANE_UUID`/`LAZARUS_RESTORE` from the session environment. `new-session -x/-y` sets a local `default-size`
+  option, which is ignored in option diffs.
+- **V19 Option differences** = local options (`show -t`, `show -w -t`, `show -p -t`) — exactly the per-object overrides
+  (e.g. `synchronize-panes`). Global runtime changes (`set -g` typed by hand after startup) and server options are **not**
+  captured: that would need a reference server per config change; recorded as a known limit.
+- **V20 Sockets.** `$TMUX_TMPDIR/tmux-<uid>`, `/tmp/tmux-<uid>` (`/private/tmp` on macOS), `$XDG_RUNTIME_DIR/tmux-<uid>`.
+
+## [VERIFY] results — macOS
+
+- **V21 Power.** IOKit power sources + `IORegisterForSystemPower` work (battery % and AC verified). There is no IOKit
+  shutdown notification: launchd's SIGTERM at shutdown is treated as will-shutdown (final snapshot).
+- **V22 Layer 0 on this Mac** (`pmset -g`): `hibernatemode 3`, `standby 1`. On Apple Silicon memory stays powered during sleep and
+  hibernation-to-disk is not used, so a *complete* drain while asleep still loses process memory. Sleep at 3 % keeps everything
+  alive for many hours to days (sleep draw is tiny) — enough for "plug in later". Implemented: final snapshot → 30 s cancellable
+  notification (`lazarus hold`) → `IOPMSleepSystem`. No power setting is changed. The real drain test is the owner's (checklist in README).
+- **V23 fsync.** Go's `File.Sync` on macOS issues `F_FULLFSYNC` (flushes the drive cache, 10–30 ms). Atomic replace only needs
+  ordering, so we use `F_BARRIERFSYNC` (fallback `fsync`) before rename and on the directory. Corruption is still impossible:
+  every reader validates (checksummed blobs, JSON decode) and falls back to the previous snapshot.
+
+## Design decisions
+
+- **D3 Hook startup budget.** Measured on this Mac (Low Power Mode on): Go hello-world adds ~2.3 ms over `/usr/bin/true`;
+  linking IOKit/CoreFoundation/Security adds ~2 ms of dyld time to **every** exec; `net/http`→`crypto/x509` links
+  Security+CoreFoundation too. So: (a) the macOS frameworks are `dlopen`ed lazily (only the daemon pays), (b) the iTerm2
+  client uses a small in-package RFC 6455 websocket instead of `coder/websocket` (allowed but not required; it pulled
+  `net/http`). Binary 10 MB → 7.3 MB; hook run ≈ 5 ms on top of process creation (`make hookbench`).
+- **D4 tmux hooks don't run Lazarus at all**: `run-shell -b "printf %s '#{socket_path}' > '<state>/dirty/tmux.<escaped socket>'"`
+  — builtins only. The daemon watches the directory.
+- **D5 Snapshot format.** `snapshots/<id>.json` is a small manifest; sections (`terminal`, `tmux/<socket>`, `panes`, `shells`,
+  `programs`) are gzipped content-addressed blobs (sha256-verified on read), so an unchanged section is never written twice.
+  Scrollback uses content-defined chunking (cuts at lines whose hash hits a pattern), so scrolling text reuses old chunks.
+- **D6 Activity is saved by the hooks, snapshots are rate-limited.** Pane files are written by the Claude hook immediately
+  (atomic, under flock). Structural changes snapshot after a 500 ms debounce; activity-only changes at most every 30 s.
+  At restore, any pane/shell file newer than the snapshot copy (and older than the boot) replaces it, so the exact state at
+  the crash is used. This keeps disk writes far under 5 MB/h with 20 busy agents.
+- **D7 Empty snapshots are skipped** (no tmux server and no terminal): right after a reboot nothing useless is written.
+- **D8 Pane identity across inheritance.** A tmux server started from a pane inherits that pane's `LAZARUS_PANE_UUID`.
+  The shell keeps an inherited id only if `LAZARUS_PANE_TTY` equals its tty or it was given the id by a restore
+  (`LAZARUS_RESTORE=<uuid>` *and* the restore script exists); otherwise it makes a new one.
+- **D9 Restore scripts.** Each restored pane gets `state/restore/<uuid>.sh` (sourced by the shell snippet at startup:
+  scrollback, cd, env, secrets via `eval "$(lazarus secret env)"`, aliases, functions, dirstack) and `<uuid>.prompt.sh`
+  (sourced at the first prompt: tab history `fc -R`, then the program). Programs therefore run as normal foreground jobs.
+- **D10 Claude launch.** The prompt script runs `eval "$(lazarus launch-cmd <uuid>)"`: it waits for its batch slot
+  (4 per batch, 1.5 s apart), the grace period and the network, checks `hold`, records "continued once" **before** printing
+  the command, refuses to start a session that is already running, and retries a claude that fails within 10 s twice.
+- **D11 Auto-restart gate.** Auto-restart commands run as `if lazarus gate <uuid>; then <cmd>; else <put on command line>; fi`;
+  `gate` waits for the grace period and fails if `lazarus hold` was run.
+- **D12 The command line comes from the tab's own history** (last entry, when it matches the running job), so pipelines and
+  quoting come back exactly; otherwise the job's argv is quoted.
+- **D13 Unsent input** is parsed conservatively from the saved screen (Claude's input box between rule lines; Claude's
+  placeholder "Try …" is ignored). Typed back with `tmux send-keys -l` (no Enter) once Claude's prompt is visible.
+  Non-tmux panes: not typed back (no safe injection path without the terminal API in the pane's process) — known limit.
+- **D14 Bash.** Full env capture needs bash ≥ 4.4 (`${var@a}`); macOS bash 3.2 saves cwd, dirstack and history only.
+  Bash never captures aliases/functions (no fork-free way to list them each prompt). Bash has no command-line pre-fill:
+  "ready to run" commands go into history (press ↑ Enter).
+- **D15 Secrets in shells** are detected by name (`secret_name_patterns`) and only pushed to the secret store when the value
+  changes after startup (one background fork). Values set by rc files at startup aren't stored: the rc sets them again.
+- **D16 Same-boot terminal crash vs clean quit.** iTerm2 sends session-terminated notifications on a clean quit; an abrupt
+  socket drop means a crash. Crash → restore the terminal from the last terminal-running snapshot (planner reattaches live
+  tmux/claude); clean quit → `restore_on_clean_quit` (ask = notification).
+- **D17 Journal max file size** in the hook is fixed at 50 MB (reading config.toml would cost hook time); `journal_max_file_mb`
+  is honoured by the daemon's pruning only.
+- **D18 Linux:** see the Linux section (added with milestones 11–13).

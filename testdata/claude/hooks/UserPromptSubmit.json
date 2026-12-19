@@ -1,0 +1,10 @@
+{
+  "session_id": "c9aba165-b5e0-43c6-989a-2a2d618e0a23",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23/scratchpad",
+  "prompt_id": "0f9b3f72-c18f-4caa-9e6a-065511377f04",
+  "permission_mode": "auto",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "say hi in two words"
+}

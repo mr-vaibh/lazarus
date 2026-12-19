@@ -1,0 +1,157 @@
+{
+ "boot_id": "boot-A",
+ "created_at": "2026-12-19T09:59:30Z",
+ "id": "20261219T095930.000Z",
+ "mux": [
+  {
+   "buffers": [
+    {
+     "data": "mine",
+     "name": "buffer1"
+    },
+    {
+     "data": "already there",
+     "name": "buffer0"
+    }
+   ],
+   "server_options": {
+    "escape-time": "0"
+   },
+   "sessions": [
+    {
+     "created": 100,
+     "id": "$0",
+     "name": "work",
+     "windows": [
+      {
+       "automatic_rename": true,
+       "id": "@1",
+       "index": 0,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "a",
+       "panes": [
+        {
+         "cwd": "/w",
+         "id": "%1",
+         "index": 0,
+         "pane_uuid": "22222222-0000-4000-8000-000000000001"
+        }
+       ]
+      },
+      {
+       "automatic_rename": true,
+       "id": "@2",
+       "index": 1,
+       "layout": "aaaa,160x48,0,0[160x24,0,0,2,160x23,0,25,3]",
+       "name": "b",
+       "panes": [
+        {
+         "cwd": "/w",
+         "id": "%2",
+         "index": 0,
+         "pane_uuid": "22222222-0000-4000-8000-000000000002"
+        },
+        {
+         "cwd": "/w",
+         "id": "%3",
+         "index": 1,
+         "pane_uuid": "22222222-0000-4000-8000-000000000003"
+        }
+       ]
+      },
+      {
+       "active": true,
+       "automatic_rename": true,
+       "id": "@3",
+       "index": 5,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "c",
+       "panes": [
+        {
+         "cwd": "/w",
+         "id": "%4",
+         "index": 0,
+         "pane_uuid": "22222222-0000-4000-8000-000000000004"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "created": 300,
+     "id": "$1",
+     "name": "detached-gone",
+     "windows": [
+      {
+       "active": true,
+       "automatic_rename": true,
+       "id": "@9",
+       "index": 2,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "only",
+       "panes": [
+        {
+         "cwd": "/w",
+         "id": "%9",
+         "index": 0,
+         "pane_uuid": "22222222-0000-4000-8000-000000000009"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "socket": "/private/tmp/tmux-501/default"
+  }
+ ],
+ "panes": {
+  "22222222-0000-4000-8000-000000000001": {
+   "activity": {
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude"
+    ],
+    "cwd": "/w",
+    "pid": 7002,
+    "session_id": "bbbbbbbb-1111-2222-3333-444444444444",
+    "started_at": "2026-12-19T09:59:30Z"
+   },
+   "location": {},
+   "pane_uuid": "22222222-0000-4000-8000-000000000001",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "22222222-0000-4000-8000-000000000002": {
+   "activity": {
+    "prompt_excerpt": "refactor the parser",
+    "state": "working",
+    "updated_at": "2026-12-19T09:59:30Z"
+   },
+   "claude": {
+    "args": [
+     "claude"
+    ],
+    "cwd": "/w",
+    "pid": 7001,
+    "session_id": "aaaaaaaa-1111-2222-3333-444444444444",
+    "started_at": "2026-12-19T09:59:30Z"
+   },
+   "location": {},
+   "pane_uuid": "22222222-0000-4000-8000-000000000002",
+   "updated_at": "2026-12-19T09:59:30Z"
+  }
+ },
+ "programs": {
+  "22222222-0000-4000-8000-000000000001": {
+   "kind": "claude"
+  },
+  "22222222-0000-4000-8000-000000000002": {
+   "kind": "claude"
+  }
+ },
+ "restored_in_boot": null,
+ "schema_version": 1,
+ "terminal_running": true
+}

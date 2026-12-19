@@ -1,0 +1,10 @@
+# Lazarus Linux test image (Ubuntu LTS). No Go toolchain: test binaries are cross-built on the
+# host and mounted read-only at /work. gnome-keyring is only used to test Secret Service.
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      tmux zsh bash procps strace dbus dbus-daemon gnome-keyring ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -s /bin/zsh tester
+USER tester
+WORKDIR /home/tester

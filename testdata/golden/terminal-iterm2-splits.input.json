@@ -1,0 +1,30 @@
+{
+ "dirs": [
+  "/home/me",
+  "/home/me/svc",
+  "/home/me/notes"
+ ],
+ "history_last": {
+  "33333333-0000-4000-8000-000000000003": "PORT=8080 npm run dev"
+ },
+ "live": {
+  "Terminal": {
+   "app": "iterm2",
+   "windows": [
+    {
+     "id": "LIVE-W2",
+     "tabs": [
+      {
+       "root": {
+        "session": {
+         "id": "LIVE-S7",
+         "pane_uuid": "33333333-0000-4000-8000-000000000007"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

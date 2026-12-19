@@ -1,0 +1,19 @@
+{
+  "session_id": "84131b90-ee9d-4198-a7f8-4d3bccfbd217",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/84131b90-ee9d-4198-a7f8-4d3bccfbd217.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "prompt_id": "a728a6a2-4bfe-450b-9983-184690fb0947",
+  "permission_mode": "acceptEdits",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "/private/tmp/claude-502/lazarus-verify/work/nonexistent.txt"
+  },
+  "tool_use_id": "toolu_01QcqgtbhEcQMM4QEoKDqou8",
+  "error": "File does not exist. Note: your current working directory is /private/tmp/claude-502/lazarus-verify/work.",
+  "is_interrupt": false,
+  "duration_ms": 1
+}

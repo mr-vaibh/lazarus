@@ -1,0 +1,42 @@
+Restore plan for snapshot 20261219T095930.000Z
+
+== tmux /private/tmp/tmux-501/default (server running: only missing parts)
+  tmux -S /private/tmp/tmux-501/default new-window -d -t work:1 -c /w -e LAZARUS_PANE_UUID=22222222-0000-4000-8000-000000000002 -e LAZARUS_RESTORE=22222222-0000-4000-8000-000000000002
+  tmux -S /private/tmp/tmux-501/default split-window -d -t work:1.0 -c /w -e LAZARUS_PANE_UUID=22222222-0000-4000-8000-000000000003 -e LAZARUS_RESTORE=22222222-0000-4000-8000-000000000003
+  tmux -S /private/tmp/tmux-501/default select-layout -t work:1 tiled
+  tmux -S /private/tmp/tmux-501/default select-layout -t work:1 'aaaa,160x48,0,0[160x24,0,0,2,160x23,0,25,3]'
+  tmux -S /private/tmp/tmux-501/default new-session -d -s detached-gone -x 160 -y 48 -c /w -e LAZARUS_PANE_UUID=22222222-0000-4000-8000-000000000009 -e LAZARUS_RESTORE=22222222-0000-4000-8000-000000000009
+  tmux -S /private/tmp/tmux-501/default set-environment -t detached-gone -u LAZARUS_PANE_UUID
+  tmux -S /private/tmp/tmux-501/default set-environment -t detached-gone -u LAZARUS_RESTORE
+  tmux -S /private/tmp/tmux-501/default move-window -s detached-gone: -t detached-gone:2
+  tmux -S /private/tmp/tmux-501/default select-layout -t detached-gone:2 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default select-window -t detached-gone:2
+  tmux -S /private/tmp/tmux-501/default set-buffer -b buffer1 -- mine
+
+== panes
+  [22222222] tmux work:1.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 22222222-0000-4000-8000-000000000002)"
+      claude aaaaaaaa-1111-2222-3333-444444444444: resume + auto-continue, batch 0 at +0.0s, transcript=true
+  [22222222] tmux work:1.1 (shell)
+  [22222222] tmux detached-gone:2.0 (shell)
+
+== summary
+  0 windows, 0 tabs, 3 panes, 1 tmux sessions, 1 Claude sessions
+  continue (1): aaaaaaaa in /w
+  already running (1): tmux session work
+
+== by hand, if the terminal can't be restored
+  cd /w && claude --resume aaaaaaaa-1111-2222-3333-444444444444
+  tmux -S /private/tmp/tmux-501/default attach -t work
+  tmux -S /private/tmp/tmux-501/default attach -t detached-gone
+
+== briefing 22222222-0000-4000-8000-000000000002
+The machine lost power at 2026-12-19 10:00:00 UTC while you were working; this session was just restored (it's now 2026-12-19 10:05:00 UTC).
+Your last request was: "refactor the parser".
+Interrupted mid-action: none. They may not have finished — check their results before relying on them.
+Subagents that were running and were killed: none. Re-run any you still need.
+Background processes you started that are now dead: none. Restart any you still need.
+Files that may be half-written: none (recover with `lazarus recover <file>`).
+Leftover git locks removed: none.
+First check `git status` and the files above, then continue the task from where you left off.
+If something important is unclear, stop and ask me instead of guessing.

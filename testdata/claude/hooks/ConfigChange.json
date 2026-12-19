@@ -1,0 +1,10 @@
+{
+  "session_id": "c9aba165-b5e0-43c6-989a-2a2d618e0a23",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23/scratchpad",
+  "prompt_id": "7beeada9-4219-4c1b-9a9c-c46d367fb051",
+  "hook_event_name": "ConfigChange",
+  "source": "user_settings",
+  "file_path": "/Users/example/.claude/settings.json"
+}

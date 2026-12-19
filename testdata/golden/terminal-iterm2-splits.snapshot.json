@@ -1,0 +1,166 @@
+{
+ "boot_id": "boot-A",
+ "created_at": "2026-12-19T09:59:30Z",
+ "id": "20261219T095930.000Z",
+ "programs": {
+  "33333333-0000-4000-8000-000000000003": {
+   "job": [
+    {
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "cwd": "/home/me/svc",
+     "pid": 1
+    }
+   ],
+   "kind": "program"
+  }
+ },
+ "restored_in_boot": null,
+ "schema_version": 1,
+ "shells": {
+  "33333333-0000-4000-8000-000000000002": {
+   "cwd": "/home/me/svc",
+   "shell": "zsh",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "33333333-0000-4000-8000-000000000008": {
+   "cwd": "/home/me/notes",
+   "shell": "zsh",
+   "updated_at": "2026-12-19T09:59:30Z"
+  }
+ },
+ "terminal": {
+  "app": "iterm2",
+  "focused_window": "W1",
+  "windows": [
+   {
+    "frame": {
+     "h": 875,
+     "w": 1440,
+     "x": 0,
+     "y": 25
+    },
+    "id": "W1",
+    "selected_tab": 0,
+    "tabs": [
+     {
+      "active_session": "S3",
+      "id": "tA",
+      "root": {
+       "children": [
+        {
+         "session": {
+          "badge": "API",
+          "id": "S1",
+          "name_override": "server",
+          "pane_uuid": "33333333-0000-4000-8000-000000000001",
+          "tab_color": "#ff0000"
+         }
+        },
+        {
+         "children": [
+          {
+           "session": {
+            "id": "S2",
+            "pane_uuid": "33333333-0000-4000-8000-000000000002"
+           }
+          },
+          {
+           "session": {
+            "font_size": 14,
+            "id": "S3",
+            "pane_uuid": "33333333-0000-4000-8000-000000000003",
+            "profile": "Hotkey"
+           }
+          }
+         ]
+        }
+       ],
+       "vertical": true
+      },
+      "title_override": "api"
+     },
+     {
+      "id": "tB",
+      "root": {
+       "session": {
+        "id": "S4",
+        "pane_uuid": "33333333-0000-4000-8000-000000000004",
+        "tmux_session": "work",
+        "tmux_socket": "/private/tmp/tmux-501/default",
+        "tty": "/dev/ttys004"
+       }
+      }
+     },
+     {
+      "id": "tC",
+      "root": {
+       "session": {
+        "id": "S5",
+        "pane_uuid": "33333333-0000-4000-8000-000000000005"
+       }
+      },
+      "tmux_cc": true
+     },
+     {
+      "id": "tD",
+      "root": {
+       "session": {
+        "id": "S6",
+        "pane_uuid": "",
+        "scroll": {
+         "chunks": [
+          "c1",
+          "c2"
+         ],
+         "lines": 900
+        }
+       }
+      }
+     }
+    ],
+    "title_override": "Main"
+   },
+   {
+    "frame": {
+     "h": 800,
+     "w": 1200,
+     "x": 1440,
+     "y": 0
+    },
+    "fullscreen": true,
+    "id": "W2",
+    "selected_tab": 1,
+    "tabs": [
+     {
+      "id": "tE",
+      "root": {
+       "session": {
+        "id": "S7",
+        "pane_uuid": "33333333-0000-4000-8000-000000000007"
+       }
+      }
+     },
+     {
+      "active_session": "S8",
+      "id": "tF",
+      "root": {
+       "session": {
+        "id": "S8",
+        "pane_uuid": "33333333-0000-4000-8000-000000000008"
+       }
+      }
+     },
+     {
+      "id": "tG",
+      "root": null
+     }
+    ]
+   }
+  ]
+ },
+ "terminal_running": true
+}

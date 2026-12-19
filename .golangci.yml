@@ -1,0 +1,50 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - errcheck
+    - gosec
+    - revive
+    - ineffassign
+    - unused
+    - govet
+    - staticcheck
+  settings:
+    errcheck:
+      exclude-functions:
+        - (*os.File).Close
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gosec:
+      excludes:
+        - G104 # unhandled errors: errcheck covers this with our exclusions
+        - G115 # integer conversions in syscall structs
+        - G204 # subprocess with variable: tmux/osascript/launchctl with our own args
+        - G301 # mkdir perms: we use 0700 via fs.DirPerm; tests use t.TempDir
+        - G304 # file inclusion: every path is inside our state dir or a user config we manage
+        - G306 # write perms: tests
+        - G401 # sha1: required by the WebSocket handshake (RFC 6455), not used for security
+        - G505 # same
+        - G404 # math/rand: WebSocket frame masks are not a security boundary over a local Unix socket
+        - G702 # taint: exec of the user's own shell / terminal launcher by design
+        - G703 # taint: test helper and journal paths named by Claude's own hooks
+        - G118 # context cancel stored and called on disconnect (false positive)
+        - G602 # slice bounds: Go checks bounds at run time; reports here were false positives
+    staticcheck:
+      checks: ["all", "-QF*", "-ST1000", "-ST1003", "-ST1020", "-ST1021", "-ST1022"]
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+  exclusions:
+    paths:
+      - internal/adapters/terminal/iterm2/pb
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck, revive]
+formatters:
+  enable: [gofmt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/mr-vaibh/lazarus]

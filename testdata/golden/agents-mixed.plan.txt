@@ -1,0 +1,125 @@
+Restore plan for snapshot 20261219T095930.000Z
+
+== tmux /private/tmp/tmux-501/default (start server)
+  tmux -S /private/tmp/tmux-501/default new-session -d -s agents -x 160 -y 48 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000000 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000000
+  tmux -S /private/tmp/tmux-501/default set-environment -t agents -u LAZARUS_PANE_UUID
+  tmux -S /private/tmp/tmux-501/default set-environment -t agents -u LAZARUS_RESTORE
+  tmux -S /private/tmp/tmux-501/default move-window -s agents: -t agents:0
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:0 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:1 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000001 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000001
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:1 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:2 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000002 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000002
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:2 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:3 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000003 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000003
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:3 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:4 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000004 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000004
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:4 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:5 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000005 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000005
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:5 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:6 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000006 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000006
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:6 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:7 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000007 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000007
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:7 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:8 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000008 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000008
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:8 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:9 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000009 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000009
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:9 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:10 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000010 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000010
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:10 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:11 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000011 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000011
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:11 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t agents:12 -c /home/me/repo -e LAZARUS_PANE_UUID=44444444-0000-4000-8000-000000000012 -e LAZARUS_RESTORE=44444444-0000-4000-8000-000000000012
+  tmux -S /private/tmp/tmux-501/default select-layout -t agents:12 c0de,160x48,0,0,1
+
+== panes
+  [44444444] tmux agents:0.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000000)"
+      claude 5e550000-0000-4000-8000-000000000000: resume + auto-continue, batch 0 at +0.0s, transcript=true
+  [44444444] tmux agents:1.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000001)"
+      claude 5e550001-0000-4000-8000-000000000000: resume + auto-continue (was waiting for you), batch 0 at +0.0s, transcript=true
+  [44444444] tmux agents:2.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000002)"
+      claude 5e550002-0000-4000-8000-000000000000: resume (idle), batch 0 at +0.0s, transcript=true
+      type back unsent input: "and then also"
+  [44444444] tmux agents:3.0 (headless)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000003)"
+      claude 5e550003-0000-4000-8000-000000000000: resume + auto-continue, batch 0 at +0.0s, transcript=true
+  [44444444] tmux agents:4.0 (headless)
+    > echo 'Lazarus: headless claude run 5e550004 was not in progress; not re-run.'
+  [44444444] tmux agents:5.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000005)"
+      claude 5e550005-0000-4000-8000-000000000000: resume (idle), batch 1 at +1.5s, transcript=false
+  [44444444] tmux agents:6.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000006)"
+      claude 5e550006-0000-4000-8000-000000000000: resume (idle), batch 1 at +1.5s, transcript=true
+  [44444444] tmux agents:7.0 (program)
+    > echo 'Lazarus: `git push origin main` was running when power died — check before re-running (not re-run).'
+  [44444444] tmux agents:8.0 (program)
+    > if /usr/local/bin/lazarus gate 44444444-0000-4000-8000-000000000008; then
+    >   npx next dev
+    > else
+    >   print -z -- 'npx next dev'
+    > fi
+  [44444444] tmux agents:9.0 (program)
+    > echo 'Lazarus: `make test` was cut off mid-run — press Enter to run it again.'
+    > print -z -- 'make test'
+  [44444444] tmux agents:10.0 (editor)
+    > nvim main.go
+  [44444444] tmux agents:11.0 (shell)
+  [44444444] tmux agents:12.0 (claude)
+    > eval "$(/usr/local/bin/lazarus launch-cmd 44444444-0000-4000-8000-000000000012)"
+      claude 5e550012-0000-4000-8000-000000000000: resume (idle), batch 1 at +1.5s, transcript=true
+
+== summary
+  0 windows, 0 tabs, 13 panes, 1 tmux sessions, 8 Claude sessions
+  continue (3): 5e550000 in /home/me/repo; 5e550001 in /home/me/repo; 5e550003 in /home/me/repo
+  needs you (1): 5e550001 in /home/me/repo
+  restart (2): npx next dev; nvim main.go
+  ready to run (1): make test
+  never re-run (1): git push origin main
+  warning: claude 5e550005: transcript missing; starting a fresh claude in /home/me/repo
+  warning: claude 5e550012: directory /home/me/deleted-repo no longer exists; starting in /home/me
+
+== by hand, if the terminal can't be restored
+  cd /home/me/repo && claude --resume 5e550000-0000-4000-8000-000000000000 --model opus --permission-mode acceptEdits
+  cd /home/me/repo && claude --resume 5e550001-0000-4000-8000-000000000000 --model opus --permission-mode manual
+  cd /home/me/repo && claude --resume 5e550002-0000-4000-8000-000000000000 --dangerously-skip-permissions
+  cd /home/me/repo && claude --resume 5e550003-0000-4000-8000-000000000000 -p --output-format stream-json
+  cd /home/me/repo && claude --model opus
+  cd /home/me/repo && claude --resume 5e550006-0000-4000-8000-000000000000 --model opus
+  cd /home/me && claude --resume 5e550012-0000-4000-8000-000000000000 --model opus
+  tmux -S /private/tmp/tmux-501/default attach -t agents
+
+== briefing 44444444-0000-4000-8000-000000000000
+The machine lost power at 2026-12-19 10:00:00 UTC while you were working; this session was just restored (it's now 2026-12-19 10:05:00 UTC).
+Your last request was: "add retries to the uploader".
+Interrupted mid-action: Bash (go test ./...); Edit (/home/me/repo/up.go). They may not have finished — check their results before relying on them.
+Subagents that were running and were killed: Agent (find all callers). Re-run any you still need.
+Background processes you started that are now dead: /bin/zsh -c OPENAI_KEY=[REDACTED] npm run dev (in /home/me/repo/web). Restart any you still need.
+Files that may be half-written: /home/me/repo/up.go (looks cut off) (recover with `lazarus recover <file>`).
+Leftover git locks removed: /home/me/repo/.git/index.lock.
+First check `git status` and the files above, then continue the task from where you left off.
+If something important is unclear, stop and ask me instead of guessing.
+
+== briefing 44444444-0000-4000-8000-000000000001
+The machine lost power at 2026-12-19 10:00:00 UTC while you were working; this session was just restored (it's now 2026-12-19 10:05:00 UTC).
+Your last request was: "deploy the docs site".
+Interrupted mid-action: none. They may not have finished — check their results before relying on them.
+Subagents that were running and were killed: none. Re-run any you still need.
+Background processes you started that are now dead: none. Restart any you still need.
+Files that may be half-written: /home/me/repo/up.go (looks cut off) (recover with `lazarus recover <file>`).
+Leftover git locks removed: /home/me/repo/.git/index.lock.
+First check `git status` and the files above, then continue the task from where you left off.
+If something important is unclear, stop and ask me instead of guessing.
+
+== briefing 44444444-0000-4000-8000-000000000003
+The machine lost power at 2026-12-19 10:00:00 UTC while you were working; this session was just restored (it's now 2026-12-19 10:05:00 UTC).
+Your last request was: "nightly triage".
+Interrupted mid-action: none. They may not have finished — check their results before relying on them.
+Subagents that were running and were killed: none. Re-run any you still need.
+Background processes you started that are now dead: none. Restart any you still need.
+Files that may be half-written: /home/me/repo/up.go (looks cut off) (recover with `lazarus recover <file>`).
+Leftover git locks removed: /home/me/repo/.git/index.lock.
+First check `git status` and the files above, then continue the task from where you left off.
+If something important is unclear, stop and ask me instead of guessing.

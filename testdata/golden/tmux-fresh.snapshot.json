@@ -1,0 +1,239 @@
+{
+ "boot_id": "boot-A",
+ "created_at": "2026-12-19T09:59:30Z",
+ "id": "20261219T095930.000Z",
+ "mux": [
+  {
+   "buffers": [
+    {
+     "data": "newest clip",
+     "name": "buffer2"
+    },
+    {
+     "data": "export GH=ghp_aB3dE5fG7hJ9kLmN2pQ4rS6tU8vW0xYz1234",
+     "name": "buffer1"
+    },
+    {
+     "data": "two\nlines",
+     "name": "buffer0"
+    }
+   ],
+   "server_options": {
+    "escape-time": "0"
+   },
+   "sessions": [
+    {
+     "created": 100,
+     "env": {
+      "GITHUB_TOKEN": "zzz",
+      "PROJECT": "app"
+     },
+     "group": "work",
+     "id": "$0",
+     "name": "work",
+     "options": {
+      "status-style": "bg=blue"
+     },
+     "windows": [
+      {
+       "active": true,
+       "automatic_rename": false,
+       "id": "@1",
+       "index": 1,
+       "layout": "5e3b,200x50,0,0{100x50,0,0,1,99x50,101,0,2}",
+       "linked": true,
+       "name": "editor",
+       "options": {
+        "synchronize-panes": "on"
+       },
+       "panes": [
+        {
+         "cwd": "/home/me/app",
+         "id": "%1",
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000001",
+         "title": "build logs"
+        },
+        {
+         "active": true,
+         "cwd": "/home/me/app/gone",
+         "id": "%2",
+         "index": 1,
+         "options": {
+          "remain-on-exit": "on"
+         },
+         "pane_uuid": "11111111-0000-4000-8000-000000000002"
+        }
+       ],
+       "zoomed": true
+      },
+      {
+       "automatic_rename": true,
+       "id": "@2",
+       "index": 4,
+       "last": true,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "zsh",
+       "panes": [
+        {
+         "cwd": "/home/me",
+         "id": "%3",
+         "in_mode": true,
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000003",
+         "scroll": {
+          "chunks": [
+           "aa11"
+          ],
+          "lines": 300
+         },
+         "scroll_pos": 120,
+         "title": "host.local"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "created": 150,
+     "group": "work",
+     "id": "$1",
+     "name": "work-view",
+     "windows": [
+      {
+       "active": true,
+       "automatic_rename": false,
+       "id": "@1",
+       "index": 1,
+       "layout": "5e3b,200x50,0,0{100x50,0,0,1,99x50,101,0,2}",
+       "linked": true,
+       "name": "editor",
+       "options": {
+        "synchronize-panes": "on"
+       },
+       "panes": [
+        {
+         "cwd": "/home/me/app",
+         "id": "%1",
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000001",
+         "title": "build logs"
+        },
+        {
+         "active": true,
+         "cwd": "/home/me/app/gone",
+         "id": "%2",
+         "index": 1,
+         "options": {
+          "remain-on-exit": "on"
+         },
+         "pane_uuid": "11111111-0000-4000-8000-000000000002"
+        }
+       ],
+       "zoomed": true
+      },
+      {
+       "automatic_rename": true,
+       "id": "@2",
+       "index": 4,
+       "last": true,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "zsh",
+       "panes": [
+        {
+         "cwd": "/home/me",
+         "id": "%3",
+         "in_mode": true,
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000003",
+         "scroll": {
+          "chunks": [
+           "aa11"
+          ],
+          "lines": 300
+         },
+         "scroll_pos": 120,
+         "title": "host.local"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "created": 200,
+     "id": "$2",
+     "name": "scratch",
+     "windows": [
+      {
+       "active": true,
+       "automatic_rename": true,
+       "id": "@5",
+       "index": 0,
+       "layout": "c0de,160x48,0,0,1",
+       "name": "scratch",
+       "panes": [
+        {
+         "cwd": "/tmp",
+         "id": "%5",
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000005"
+        }
+       ]
+      },
+      {
+       "active": true,
+       "automatic_rename": false,
+       "id": "@1",
+       "index": 3,
+       "layout": "5e3b,200x50,0,0{100x50,0,0,1,99x50,101,0,2}",
+       "linked": true,
+       "name": "editor",
+       "options": {
+        "synchronize-panes": "on"
+       },
+       "panes": [
+        {
+         "cwd": "/home/me/app",
+         "id": "%1",
+         "index": 0,
+         "pane_uuid": "11111111-0000-4000-8000-000000000001",
+         "title": "build logs"
+        },
+        {
+         "active": true,
+         "cwd": "/home/me/app/gone",
+         "id": "%2",
+         "index": 1,
+         "options": {
+          "remain-on-exit": "on"
+         },
+         "pane_uuid": "11111111-0000-4000-8000-000000000002"
+        }
+       ],
+       "zoomed": true
+      }
+     ]
+    }
+   ],
+   "socket": "/private/tmp/tmux-501/default"
+  }
+ ],
+ "restored_in_boot": null,
+ "schema_version": 1,
+ "shells": {
+  "11111111-0000-4000-8000-000000000001": {
+   "cwd": "/home/me/app",
+   "env": {
+    "VIRTUAL_ENV": "/home/me/app/.venv"
+   },
+   "shell": "zsh",
+   "updated_at": "2026-12-19T09:59:30Z"
+  },
+  "11111111-0000-4000-8000-000000000002": {
+   "cwd": "/home/me/app/gone/deeper",
+   "shell": "zsh",
+   "updated_at": "2026-12-19T09:59:30Z"
+  }
+ },
+ "terminal_running": true
+}

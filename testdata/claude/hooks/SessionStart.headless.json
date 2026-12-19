@@ -1,0 +1,7 @@
+{
+  "session_id": "84131b90-ee9d-4198-a7f8-4d3bccfbd217",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/84131b90-ee9d-4198-a7f8-4d3bccfbd217.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "hook_event_name": "SessionStart",
+  "source": "startup"
+}

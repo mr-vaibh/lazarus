@@ -1,0 +1,18 @@
+{
+  "session_id": "85ded251-d139-4373-9f70-9962da9845cd",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/85ded251-d139-4373-9f70-9962da9845cd.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "prompt_id": "589624ed-312f-4788-b0c9-3d53e1937289",
+  "permission_mode": "acceptEdits",
+  "agent_id": "a90182435dd81f37b",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/85ded251-d139-4373-9f70-9962da9845cd/subagents/agent-a90182435dd81f37b.jsonl",
+  "last_assistant_message": "ok",
+  "background_tasks": [],
+  "session_crons": []
+}

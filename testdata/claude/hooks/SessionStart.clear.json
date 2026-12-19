@@ -1,0 +1,8 @@
+{
+  "session_id": "25a38bb4-e4e7-4456-87c6-d6778c7f2053",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/25a38bb4-e4e7-4456-87c6-d6778c7f2053.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/25a38bb4-e4e7-4456-87c6-d6778c7f2053/scratchpad",
+  "hook_event_name": "SessionStart",
+  "source": "clear"
+}

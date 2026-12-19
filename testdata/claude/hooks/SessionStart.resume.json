@@ -1,0 +1,12 @@
+{
+  "session_id": "c9aba165-b5e0-43c6-989a-2a2d618e0a23",
+  "transcript_path": "/Users/example/.claude/projects/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23.jsonl",
+  "cwd": "/private/tmp/claude-502/lazarus-verify/work",
+  "scratchpad_dir": "/private/tmp/claude-502/-private-tmp-claude-502-lazarus-verify-work/c9aba165-b5e0-43c6-989a-2a2d618e0a23/scratchpad",
+  "hook_event_name": "SessionStart",
+  "source": "resume",
+  "seconds_since_last_response": 130,
+  "context_tokens": 42626,
+  "prompt_cache_likely_expired": false,
+  "estimated_cache_write_usd": 0.1705
+}

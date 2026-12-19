@@ -1,0 +1,57 @@
+Restore plan for snapshot 20261219T095930.000Z
+
+== tmux /private/tmp/tmux-501/default (start server)
+  tmux -S /private/tmp/tmux-501/default new-session -d -s work -x 200 -y 50 -c /home/me/app -n editor -e LAZARUS_PANE_UUID=11111111-0000-4000-8000-000000000001 -e LAZARUS_RESTORE=11111111-0000-4000-8000-000000000001
+  tmux -S /private/tmp/tmux-501/default set-environment -t work -u LAZARUS_PANE_UUID
+  tmux -S /private/tmp/tmux-501/default set-environment -t work -u LAZARUS_RESTORE
+  tmux -S /private/tmp/tmux-501/default move-window -s work: -t work:1
+  tmux -S /private/tmp/tmux-501/default split-window -d -t work:1.0 -c /home/me/app -e LAZARUS_PANE_UUID=11111111-0000-4000-8000-000000000002 -e LAZARUS_RESTORE=11111111-0000-4000-8000-000000000002
+  tmux -S /private/tmp/tmux-501/default select-layout -t work:1 tiled
+  tmux -S /private/tmp/tmux-501/default select-layout -t work:1 '5e3b,200x50,0,0{100x50,0,0,1,99x50,101,0,2}'
+  tmux -S /private/tmp/tmux-501/default set-option -w -t work:1 automatic-rename off
+  tmux -S /private/tmp/tmux-501/default select-pane -t work:1.0 -T 'build logs'
+  tmux -S /private/tmp/tmux-501/default set-option -p -t work:1.1 remain-on-exit on
+  tmux -S /private/tmp/tmux-501/default set-option -w -t work:1 synchronize-panes on
+  tmux -S /private/tmp/tmux-501/default select-pane -t work:1.1
+  tmux -S /private/tmp/tmux-501/default resize-pane -Z -t work:1
+  tmux -S /private/tmp/tmux-501/default new-window -d -t work:4 -c /home/me -e LAZARUS_PANE_UUID=11111111-0000-4000-8000-000000000003 -e LAZARUS_RESTORE=11111111-0000-4000-8000-000000000003
+  tmux -S /private/tmp/tmux-501/default select-layout -t work:4 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default set-option -t work status-style bg=blue
+  tmux -S /private/tmp/tmux-501/default set-environment -t work PROJECT app
+  tmux -S /private/tmp/tmux-501/default select-window -t work:4
+  tmux -S /private/tmp/tmux-501/default select-window -t work:1
+  tmux -S /private/tmp/tmux-501/default new-session -d -s work-view -t work
+  tmux -S /private/tmp/tmux-501/default select-window -t work-view:4
+  tmux -S /private/tmp/tmux-501/default select-window -t work-view:1
+  tmux -S /private/tmp/tmux-501/default new-session -d -s scratch -x 160 -y 48 -c /tmp -e LAZARUS_PANE_UUID=11111111-0000-4000-8000-000000000005 -e LAZARUS_RESTORE=11111111-0000-4000-8000-000000000005
+  tmux -S /private/tmp/tmux-501/default set-environment -t scratch -u LAZARUS_PANE_UUID
+  tmux -S /private/tmp/tmux-501/default set-environment -t scratch -u LAZARUS_RESTORE
+  tmux -S /private/tmp/tmux-501/default move-window -s scratch: -t scratch:0
+  tmux -S /private/tmp/tmux-501/default select-layout -t scratch:0 c0de,160x48,0,0,1
+  tmux -S /private/tmp/tmux-501/default link-window -d -s work:1 -t scratch:3
+  tmux -S /private/tmp/tmux-501/default select-window -t scratch:3
+  tmux -S /private/tmp/tmux-501/default set-buffer -b buffer0 -- 'two
+lines'
+  tmux -S /private/tmp/tmux-501/default set-buffer -b buffer2 -- 'newest clip'
+  tmux -S /private/tmp/tmux-501/default set-option -s escape-time 0
+
+== panes
+  [11111111] tmux work:1.0 (shell)
+      cd -- /home/me/app
+      export VIRTUAL_ENV=/home/me/app/.venv
+  [11111111] tmux work:1.1 (shell)
+      echo 'Lazarus: /home/me/app/gone/deeper no longer exists; opened /home/me/app instead'
+      cd -- /home/me/app
+  [11111111] tmux work:4.0 (shell)
+      command cat -- /state/restore/11111111-0000-4000-8000-000000000003.scroll
+    > [ -n "$TMUX_PANE" ] && tmux copy-mode -t "$TMUX_PANE" \; send-keys -X -t "$TMUX_PANE" goto-line 120 2>/dev/null
+  [11111111] tmux scratch:0.0 (shell)
+
+== summary
+  0 windows, 0 tabs, 4 panes, 3 tmux sessions, 0 Claude sessions
+  warning: pane 11111111: missing directory /home/me/app/gone/deeper, using /home/me/app
+
+== by hand, if the terminal can't be restored
+  tmux -S /private/tmp/tmux-501/default attach -t work
+  tmux -S /private/tmp/tmux-501/default attach -t work-view
+  tmux -S /private/tmp/tmux-501/default attach -t scratch
