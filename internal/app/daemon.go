@@ -174,6 +174,9 @@ func (a *App) Daemon(ctx context.Context) error {
 			st.Snapshots++
 			st.BytesWritten += int64(col.LastBytes)
 		}
+		// Give the snapshot's temporary memory back to the OS right away (a small GC; saves are rare),
+		// so idle RSS stays low.
+		debug.FreeOSMemory()
 	}
 	writeStatus := func() {
 		st.UpdatedAt = a.Now()
