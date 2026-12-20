@@ -129,7 +129,22 @@ func (s *scen) tm(args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
+// waitReady waits until the pane's shell has drawn its first prompt (its state file exists),
+// because zsh discards typeahead that arrives before its line editor starts (seen on Linux).
+func (s *scen) waitReady(target string) {
+	deadline := time.Now().Add(15 * time.Second)
+	for time.Now().Before(deadline) {
+		if s.uuidOf(target) != "" {
+			time.Sleep(300 * time.Millisecond)
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	s.t.Logf("pane %s never became ready", target)
+}
+
 func (s *scen) keys(target, text string) {
+	s.waitReady(target)
 	s.tm("send-keys", "-t", target, "-l", text)
 	s.tm("send-keys", "-t", target, "Enter")
 }
