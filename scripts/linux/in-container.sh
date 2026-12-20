@@ -34,6 +34,15 @@ run "$TESTLINES" "$W/kitty.test" -test.count=1 -test.v
 step "wezterm adapter tests"
 run "$TESTLINES" "$W/wezterm.test" -test.count=1 -test.v
 
+step "core, store, hook, shell and adapter unit tests"
+for t in "$W"/core_*.test "$W"/store_*.test "$W"/hook.test "$W"/adapters_*.test; do
+  name=$(basename "$t" .test); pkgdir=$(echo "$name" | tr _ /)
+  run '^(ok|PASS|FAIL|--- FAIL)' sh -c "mkdir -p /tmp/u/internal/$pkgdir && cp -R /work/testdata-root /tmp/u/testdata 2>/dev/null; cd /tmp/u/internal/$pkgdir && $t -test.count=1"
+done
+
+step "§19 crash scenario (real tmux + zsh, fake claude) — L1"
+run '_test.go:[0-9]+: test|^(--- |ok|PASS|FAIL)' sh -c 'mkdir -p /tmp/c/internal/app /tmp/c/bin && cp /work/lazarus /tmp/c/bin/lazarus && cd /tmp/c/internal/app && LAZARUS_TEST_TMUX=1 LAZARUS_TEST_NO_SECRETS=1 /work/crash.test -test.run TestCrashScenario -test.count=1 -test.v -test.timeout 300s'
+
 step "tmux-only smoke test"
 run '.' sh "$W/smoke.sh"
 

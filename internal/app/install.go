@@ -353,7 +353,9 @@ func (a *App) Uninstall(purge, noService bool) error {
 	if servers, err := a.Tmux.Servers(context.Background()); err == nil {
 		for _, s := range servers {
 			for _, h := range tmuxHooks {
-				_, _ = a.Tmux.Run(context.Background(), s, "set-hook", "-gu", fmt.Sprintf("%s[%d]", h, tmuxHookIndex))
+				name := fmt.Sprintf("%s[%d]", h, tmuxHookIndex)
+				_, _ = a.Tmux.Run(context.Background(), s, "set-hook", "-gu", name)
+				_, _ = a.Tmux.Run(context.Background(), s, "set-hook", "-gwu", name) // window/pane-scope hooks
 			}
 		}
 	}

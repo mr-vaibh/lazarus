@@ -17,10 +17,16 @@ go test -c -o "$OUT/linux.test" ./internal/platform/linux
 go test -c -o "$OUT/kitty.test" ./internal/adapters/terminal/kitty
 go test -c -o "$OUT/wezterm.test" ./internal/adapters/terminal/wezterm
 go build -trimpath -o "$OUT/lazarus" ./cmd/lazarus
+# core + shell unit tests and the §19 crash scenario (integration tag) on Linux too
+for p in core/restore core/resume core/snapshot core/policy core/model store/fs hook adapters/shell/zsh adapters/shell/shellstate adapters/agent/claudecode adapters/mux/tmux; do
+  go test -c -o "$OUT/$(echo $p | tr / _).test" "./internal/$p"
+done
+go test -c -tags integration -o "$OUT/crash.test" ./internal/app
 mkdir -p "$OUT/testdata"
 cp "$HERE/in-container.sh" "$HERE/smoke.sh" "$OUT/"
 # test binaries read testdata relative to their working directory
 cp -R internal/adapters/terminal/kitty/testdata "$OUT/testdata-kitty"
+cp -R testdata "$OUT/testdata-root"
 unset GOOS GOARCH CGO_ENABLED
 chmod -R a+rX "$OUT"
 

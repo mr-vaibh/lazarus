@@ -55,7 +55,7 @@ func newScen(t *testing.T) *scen {
 	must(t, os.WriteFile(filepath.Join(fakebin, "claude"), []byte(fakeClaude(bin, dir)), 0o700))
 	must(t, os.WriteFile(filepath.Join(fakebin, "git"), []byte("#!/bin/sh\necho \"fake git $*\" >> "+dir+"/git-calls.log\nsleep 100000 #"+filepath.Base(dir)+"\ntrue\n"), 0o700))
 	s.env = []string{"HOME=" + os.Getenv("HOME"), "USER=" + os.Getenv("USER"), "LAZARUS_HOME=" + dir, "ZDOTDIR=" + s.home,
-		"PATH=" + fakebin + ":/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin", "SHELL=/bin/zsh", "TERM=xterm-256color",
+		"PATH=" + fakebin + ":/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin", "SHELL=" + zshPath(), "TERM=xterm-256color",
 		"LAZARUS_TMUX_SOCKETS=" + s.sock, "LANG=en_US.UTF-8"}
 	out := s.lz("install", "--user-home", s.home, "--no-service", "--no-doctor")
 	t.Log(out)
@@ -81,7 +81,7 @@ func must(t *testing.T, err error) {
 
 // fakeClaude emits hook events like Claude Code, logs its argv, then sleeps (tagged for cleanup).
 func fakeClaude(bin, dir string) string {
-	return `#!/bin/zsh
+	return `#!/usr/bin/env zsh
 print -r -- "$PWD :: $*" >> ` + dir + `/claude-calls.log
 B=` + bin + `
 sid=${FAKE_SID:-aaaaaaaa-0000-4000-8000-$(printf %012d $$)}
@@ -308,6 +308,9 @@ func TestCrashScenario(t *testing.T) {
 	if rp, _ := filepath.EvalSymlinks(work); rp != work {
 		want = strings.Replace(want, work, rp, 1)
 	}
+	if os.Getenv("LAZARUS_TEST_NO_SECRETS") != "" { // no secret store in this environment
+		want = strings.Replace(want, plantedSecret, "", 1)
+	}
 	if got != want && got != strings.Replace(want, "/private", "", 1) {
 		t.Errorf("test 1/12: shell state\n got %q\nwant %q", got, want)
 	}
@@ -438,7 +441,7 @@ func TestCrashScenario(t *testing.T) {
 	if got := s.probe(a, `"$(fc -ln 1)"`); !strings.Contains(got, "echo hist-A-1") {
 		t.Errorf("test 12: history lost after three crashes")
 	}
-	if got := s.probe(a, `"$MY_API_TOKEN"`); got != plantedSecret {
+	if got := s.probe(a, `"$MY_API_TOKEN"`); got != plantedSecret && os.Getenv("LAZARUS_TEST_NO_SECRETS") == "" {
 		t.Errorf("test 12: secret lost after three crashes: %q", got)
 	}
 
@@ -459,3 +462,10 @@ func TestCrashScenario(t *testing.T) {
 }
 
 func readFile(p string) string { b, _ := os.ReadFile(p); return string(b) }
+
+func zshPath() string {
+	if p, err := exec.LookPath("zsh"); err == nil {
+		return p
+	}
+	return "/bin/zsh"
+}
