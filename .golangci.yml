@@ -22,6 +22,7 @@ linters:
         - G115 # integer conversions in syscall structs
         - G204 # subprocess with variable: tmux/osascript/launchctl with our own args
         - G301 # mkdir perms: we use 0700 via fs.DirPerm; tests use t.TempDir
+        - G302 # chmod 0700 on directories (they need the x bit); files are 0600
         - G304 # file inclusion: every path is inside our state dir or a user config we manage
         - G306 # write perms: tests
         - G401 # sha1: required by the WebSocket handshake (RFC 6455), not used for security
