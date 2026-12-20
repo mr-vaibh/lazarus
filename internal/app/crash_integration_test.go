@@ -52,6 +52,8 @@ func newScen(t *testing.T) *scen {
 		"terminal = \"none\"\nauto_continue_grace_s = 2\nnetwork_wait_s = 1\nclaude_launch_gap_s = 0.3\n"), 0o600))
 	must(t, os.WriteFile(filepath.Join(s.home, ".zshrc"), []byte("path=("+fakebin+" $path)\nunsetopt BEEP\n"), 0o600))
 	must(t, os.WriteFile(filepath.Join(s.home, ".tmux.conf"), nil, 0o600))
+	// Ubuntu's /etc/zsh/zshrc runs compinit, which can stop at an "insecure directories" prompt.
+	must(t, os.WriteFile(filepath.Join(s.home, ".zshenv"), []byte("skip_global_compinit=1\n"), 0o600))
 	must(t, os.WriteFile(filepath.Join(fakebin, "claude"), []byte(fakeClaude(bin, dir)), 0o700))
 	must(t, os.WriteFile(filepath.Join(fakebin, "git"), []byte("#!/bin/sh\necho \"fake git $*\" >> "+dir+"/git-calls.log\nsleep 100000 #"+filepath.Base(dir)+"\ntrue\n"), 0o700))
 	s.env = []string{"HOME=" + os.Getenv("HOME"), "USER=" + os.Getenv("USER"), "LAZARUS_HOME=" + dir, "ZDOTDIR=" + s.home,
@@ -140,7 +142,7 @@ func (s *scen) waitReady(target string) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	s.t.Logf("pane %s never became ready", target)
+	s.t.Logf("pane %s never became ready; screen:\n%s", target, s.tm("capture-pane", "-p", "-t", target))
 }
 
 func (s *scen) keys(target, text string) {
