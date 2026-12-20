@@ -3,6 +3,7 @@
 package app
 
 import (
+	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -14,7 +15,7 @@ import (
 // runCountingForks runs cmd and counts fork() calls made by its process (kqueue NOTE_FORK).
 func runCountingForks(cmd *exec.Cmd) (int, error) {
 	stdin := cmd.Stdin
-	pr, pw, err := osPipe()
+	pr, pw, err := os.Pipe()
 	if err != nil {
 		return 0, err
 	}
