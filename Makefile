@@ -44,7 +44,7 @@ golden:
 	go test ./internal/core/restore/ -run Golden
 
 hookbench: build
-	go test ./cmd/lazarus/ -run TestHookStartupBudget -count=1
+	LAZARUS_HOOKBENCH=1 go test -p 1 ./cmd/lazarus/ -run TestHookStartupBudget -count=1 -v
 
 linux:
 	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...
