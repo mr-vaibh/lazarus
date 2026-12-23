@@ -94,7 +94,10 @@ func (a *App) Daemon(ctx context.Context) error {
 	power, _ := a.P.Power.Status()
 	st.Power = powerString(power)
 
-	watch := []string{a.L.PanesDir(), a.L.ShellDir(), a.L.DirtyDir()}
+	// Pane and shell files are NOT watched: the hooks write them durably themselves, restore always
+	// reads the newest ones (D6), and with many busy agents watching them would wake the daemon
+	// hundreds of times an hour. Snapshots copy them on ticks and structural changes.
+	watch := []string{a.L.DirtyDir()}
 	if sockPath != "" {
 		watch = append(watch, sockPath)
 	}
