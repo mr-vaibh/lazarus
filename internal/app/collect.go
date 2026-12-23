@@ -66,12 +66,13 @@ func (c *Collector) Collect(ctx context.Context, d snapshot.Dirty) (*model.Snaps
 		}
 	}
 	termUp := c.Term != nil && (c.TermUp == nil || c.TermUp())
-	if termUp && (d.Full || d.Terminal || c.term == nil) {
+	if termUp && (d.Full || d.Terminal || d.TerminalSoft || c.term == nil) {
 		ts, err := c.Term.Snapshot(ctx)
 		if err != nil {
 			a.Log.Warn("terminal snapshot", "err", err)
 		} else {
 			filterWindows(&ts, os.Getenv("LAZARUS_TERMINAL_WINDOWS"))
+			stripAutoNames(&ts)
 			c.term = &ts
 		}
 	}
@@ -342,4 +343,16 @@ func filterWindows(ts *model.TerminalState, ids string) {
 		}
 	}
 	ts.Windows = out
+}
+
+// stripAutoNames drops automatic session names: they are never restored (automatic titles stay
+// automatic) and programs like Claude Code animate them, which would make every snapshot differ.
+func stripAutoNames(ts *model.TerminalState) {
+	for _, w := range ts.Windows {
+		for _, t := range w.Tabs {
+			for _, l := range t.Root.Leaves() {
+				l.AutoName = ""
+			}
+		}
+	}
 }

@@ -5,16 +5,19 @@ import "time"
 // Dirty says which sections changed.
 type Dirty struct {
 	Terminal bool
-	Panes    bool
-	Shells   bool
-	Scroll   bool
-	Full     bool
-	Tmux     map[string]bool // socket → dirty
+	// TerminalSoft is a terminal change that doesn't alter the layout (focus, titles): it is
+	// batched like agent activity instead of saved within 500 ms.
+	TerminalSoft bool
+	Panes        bool
+	Shells       bool
+	Scroll       bool
+	Full         bool
+	Tmux         map[string]bool // socket → dirty
 }
 
 // Any reports whether anything is dirty.
 func (d Dirty) Any() bool {
-	return d.Terminal || d.Panes || d.Shells || d.Scroll || d.Full || len(d.Tmux) > 0
+	return d.Terminal || d.TerminalSoft || d.Panes || d.Shells || d.Scroll || d.Full || len(d.Tmux) > 0
 }
 
 // Structural reports whether layout/names changed (saved promptly) as opposed to
@@ -23,6 +26,7 @@ func (d Dirty) Structural() bool { return d.Terminal || d.Full || len(d.Tmux) > 
 
 func (d *Dirty) merge(o Dirty) {
 	d.Terminal = d.Terminal || o.Terminal
+	d.TerminalSoft = d.TerminalSoft || o.TerminalSoft
 	d.Panes = d.Panes || o.Panes
 	d.Shells = d.Shells || o.Shells
 	d.Scroll = d.Scroll || o.Scroll

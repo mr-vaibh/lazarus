@@ -799,10 +799,11 @@ func subscriptionRequests() []*pb.NotificationRequest {
 		scope pb.VariableScope
 	}{
 		// Tab-scope monitors reject "all"; the session-scope path works for every tab.
+		// Only hand-set titles. Automatic names (e.g. Claude's animated spinner title) and cwd
+		// changes are deliberately not monitored: they change constantly, aren't restored, and
+		// would wake the daemon many times a minute (cwd comes from the shell hook).
 		{"tab.titleOverrideFormat", pb.VariableScope_SESSION},
 		{"titleOverrideFormat", pb.VariableScope_WINDOW},
-		{"autoNameFormat", pb.VariableScope_SESSION},
-		{"path", pb.VariableScope_SESSION},
 	}
 	for _, v := range vars {
 		out = append(out, &pb.NotificationRequest{
@@ -831,7 +832,7 @@ func toEvent(n *pb.Notification) (ports.Event, bool) {
 		if v.GetScope() == pb.VariableScope_SESSION {
 			e.Session = v.GetIdentifier()
 			if v.GetName() == "path" {
-				e.Kind = "session"
+				e.Kind = "path"
 			}
 		}
 		return e, true

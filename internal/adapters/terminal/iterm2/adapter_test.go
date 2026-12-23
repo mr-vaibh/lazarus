@@ -166,9 +166,15 @@ func TestSubscribeRoutesNotifications(t *testing.T) {
 		t.Fatalf("first event %+v", e)
 	}
 	for _, k := range []string{"NOTIFY_ON_NEW_SESSION/", "NOTIFY_ON_TERMINATE_SESSION/", "NOTIFY_ON_LAYOUT_CHANGE/", "NOTIFY_ON_FOCUS_CHANGE/",
-		"NOTIFY_ON_VARIABLE_CHANGE/tab.titleOverrideFormat", "NOTIFY_ON_VARIABLE_CHANGE/autoNameFormat", "NOTIFY_ON_VARIABLE_CHANGE/path"} {
+		"NOTIFY_ON_VARIABLE_CHANGE/tab.titleOverrideFormat"} {
 		if _, ok := subs.Load(k); !ok {
 			t.Errorf("missing subscription %s", k)
+		}
+	}
+	// automatic names and cwd change constantly and are not monitored (they'd wake the daemon)
+	for _, k := range []string{"NOTIFY_ON_VARIABLE_CHANGE/autoNameFormat", "NOTIFY_ON_VARIABLE_CHANGE/path"} {
+		if _, ok := subs.Load(k); ok {
+			t.Errorf("unexpected subscription %s", k)
 		}
 	}
 	f.push(&pb.Notification{NewSessionNotification: &pb.NewSessionNotification{SessionId: proto.String("S1")}})

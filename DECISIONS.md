@@ -72,10 +72,13 @@ Claude Code 2.1.311, Go 1.27.3, zsh 5.9, bash 3.2 (macOS system bash).
 
 - **V21 Power.** IOKit power sources + `IORegisterForSystemPower` work (battery % and AC verified). There is no IOKit
   shutdown notification: launchd's SIGTERM at shutdown is treated as will-shutdown (final snapshot).
-- **V22 Layer 0 on this Mac** (`pmset -g`): `hibernatemode 3`, `standby 1`. On Apple Silicon memory stays powered during sleep and
-  hibernation-to-disk is not used, so a *complete* drain while asleep still loses process memory. Sleep at 3 % keeps everything
-  alive for many hours to days (sleep draw is tiny) — enough for "plug in later". Implemented: final snapshot → 30 s cancellable
-  notification (`lazarus hold`) → `IOPMSleepSystem`. No power setting is changed. The real drain test is the owner's (checklist in README).
+- **V22 Layer 0 on this Mac** (`pmset -g`): `hibernatemode 3`, `standby 1`. **Observed on 2026-12-23** (`pmset -g log`):
+  asleep on battery, the Mac reached 1 % and macOS itself entered "Low Power Sleep" and **hibernated**; it woke
+  "from Hibernate" on the charger with every process alive (no reboot). So on this Mac a full drain during sleep does
+  *not* lose state — macOS writes memory to disk at the end. (Earlier wording here that Apple Silicon never hibernates
+  was wrong.) Lazarus's own Layer 0 (final snapshot → 30 s cancellable notification → sleep at `sleep_at_percent`)
+  covers the case where the Mac is *awake* and running down; asleep, the daemon doesn't run and macOS does the rest.
+  No power setting is changed.
 - **V23 fsync.** Go's `File.Sync` on macOS issues `F_FULLFSYNC` (flushes the drive cache, 10–30 ms). Atomic replace only needs
   ordering, so we use `F_BARRIERFSYNC` (fallback `fsync`) before rename and on the directory. Corruption is still impossible:
   every reader validates (checksummed blobs, JSON decode) and falls back to the previous snapshot.
@@ -144,4 +147,8 @@ Claude Code 2.1.311, Go 1.27.3, zsh 5.9, bash 3.2 (macOS system bash).
   binary path replaces old Lazarus hook groups instead of adding a second set.
 - **D26 Go toolchain** pinned to 1.27.5 in go.mod (`toolchain`) for the encoding/json fix GO-2026-7038 (govulncheck); Go
   downloads it into the module cache — nothing installed system-wide.
+- **D27 Terminal title churn.** In real use (2026-12-23) the daemon took ~190 snapshots/h and 22 s CPU/h because Claude
+  Code animates the tab title while it works and every change was treated as a layout change. Fix: automatic session
+  names are not saved (they're never restored), the iTerm2 adapter monitors only hand-set titles, and focus/title/cwd
+  events are batched like agent activity (≤ 1 snapshot per 30 s). Layout, new/closed sessions stay immediate.
 - **D18 Linux:** see the Linux section (added with milestones 11–13).

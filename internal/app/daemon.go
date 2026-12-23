@@ -304,7 +304,12 @@ func (a *App) Daemon(ctx context.Context) error {
 					close(e.done)
 				}
 			case evTerm:
-				eng.Mark(snapshot.Dirty{Terminal: true}, now)
+				switch e.term.Kind {
+				case "layout", "session", "terminated":
+					eng.Mark(snapshot.Dirty{Terminal: true}, now)
+				default: // focus, titles, cwd: batched (≤ 1 snapshot per 30 s)
+					eng.Mark(snapshot.Dirty{TerminalSoft: true}, now)
+				}
 			case evTermUp:
 				onTermUp()
 			case evTermDown:
