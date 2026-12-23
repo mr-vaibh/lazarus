@@ -222,10 +222,8 @@ func (ix *index) program(s *model.Snapshot, u, tty string) {
 			} else {
 				s.Programs[u] = model.PaneProgram{Kind: model.KindClaude}
 			}
-			if ix.in.Children != nil {
-				r.Claude.Children = backgroundShells(ix.in.Children(r.Claude.PID))
-				ix.in.PaneFiles[u] = r
-			}
+			r.Claude.Children = ix.backgroundShells(r.Claude.PID)
+			ix.in.PaneFiles[u] = r
 			return
 		}
 	}
@@ -301,6 +299,32 @@ func (ix *index) job(pgid int, tty string) []model.Process {
 		out = append(out, pr)
 	}
 	return out
+}
+
+// backgroundShells finds, in the process table already taken, the shell commands (Bash tool,
+// background tasks) started by a claude process and reads argv/cwd only for those few.
+func (ix *index) backgroundShells(pid int) []model.Process {
+	kids := map[int][]model.ProcEntry{}
+	for _, p := range ix.in.Procs {
+		kids[p.PPID] = append(kids[p.PPID], p)
+	}
+	var cands []model.Process
+	for _, k := range kids[pid] {
+		if !isShellComm(k.Comm) {
+			continue // MCP servers, helpers
+		}
+		pr := model.Process{PID: k.PID, PPID: k.PPID, PGID: k.PGID, StartedAt: k.StartedAt, Argv: []string{k.Comm}}
+		if ix.in.Argv != nil {
+			if a := ix.in.Argv(k.PID); len(a) > 0 {
+				pr.Argv = a
+			}
+		}
+		if ix.in.Cwd != nil {
+			pr.Cwd = ix.in.Cwd(k.PID)
+		}
+		cands = append(cands, pr)
+	}
+	return backgroundShells(cands)
 }
 
 // backgroundShells keeps the shell commands claude started (Bash tool, background tasks),

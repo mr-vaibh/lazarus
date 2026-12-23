@@ -1,27 +1,43 @@
 package resume
 
 import (
+	"regexp"
 	"strings"
 )
 
-// secretHints are cheap substring checks that gate the regex pass in MaskText.
-var secretHints = []string{"sk-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "xox", "AKIA", "ASIA", "AIza", "eyJ",
-	"PRIVATE KEY", "assword", "ecret", "oken", "pi_key", "pi-key", "PI_KEY", "API-KEY"}
+// maskRules pair a cheap substring test with the regex it gates, so scrollback (hundreds of KB)
+// only pays for the patterns whose prefix actually occurs.
+var maskRules = []struct {
+	hints []string
+	re    *regexp.Regexp
+}{
+	{[]string{"sk-"}, secretRes[0]}, {[]string{"sk-ant-"}, secretRes[1]},
+	{[]string{"ghp_", "gho_", "ghu_", "ghs_", "ghr_"}, secretRes[2]}, {[]string{"github_pat_"}, secretRes[3]},
+	{[]string{"xox"}, secretRes[4]}, {[]string{"AKIA", "ASIA"}, secretRes[5]}, {[]string{"AIza"}, secretRes[6]},
+	{[]string{"eyJ"}, secretRes[7]}, {[]string{"PRIVATE KEY"}, secretRes[8]},
+	// keyword=value: only when an assignment-looking keyword is present
+	{[]string{"assword=", "assword:", "asswd=", "ecret=", "ecret:", "oken=", "oken:", "pi_key=", "pi-key=", "PI_KEY=", "piKey="}, secretRes[9]},
+}
 
-// MaskText masks secret-looking strings in large text (scrollback) cheaply: the regexes only run
-// when a hint substring or a long token-shaped run is present.
+// MaskText masks secret-looking strings in large text (scrollback) cheaply.
 func MaskText(s string) string {
-	hit := false
-	for _, h := range secretHints {
-		if strings.Contains(s, h) {
-			hit = true
-			break
+	for _, r := range maskRules {
+		for _, h := range r.hints {
+			if strings.Contains(s, h) {
+				s = r.re.ReplaceAllString(s, "[REDACTED]")
+				break
+			}
 		}
 	}
-	if !hit && !hasLongToken(s) {
-		return s
+	if hasLongToken(s) {
+		s = tokenRe.ReplaceAllStringFunc(s, func(t string) string {
+			if looksRandom(t) {
+				return "[REDACTED]"
+			}
+			return t
+		})
 	}
-	return MaskSecrets(s)
+	return s
 }
 
 // hasLongToken reports whether s contains a run of ≥ 32 token characters (one linear scan).

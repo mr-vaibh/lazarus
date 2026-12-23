@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/pprof"
 	"strings"
 	"time"
 
@@ -81,6 +82,12 @@ func (a *App) dispatch(ctx context.Context, args []string) error {
 	case "daemon":
 		return a.Daemon(ctx)
 	case "snapshot":
+		if f := os.Getenv("LAZARUS_CPUPROFILE"); f != "" {
+			if out, err := os.Create(f); err == nil { // #nosec G304 -- developer profiling switch
+				_ = pprof.StartCPUProfile(out)
+				defer pprof.StopCPUProfile()
+			}
+		}
 		col := NewCollector(a)
 		t, sr, _ := a.newTerminal()
 		if t != nil && t.Available(ctx) {

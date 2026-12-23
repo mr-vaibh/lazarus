@@ -263,14 +263,26 @@ func (c *Collector) SaveNow(ctx context.Context, d snapshot.Dirty) (fs.SaveResul
 		c.Writes++
 		c.LastBytes += res.BytesWritten
 		if c.Writes%10 == 1 {
-			c.prune()
+			c.pruneManifests()
 		}
 		a.UpdatePendingPointer()
 	}
 	return res, nil
 }
 
-// prune drops old snapshots (never the pending ones) and unreferenced blobs.
+// pruneManifests drops the oldest snapshot manifests beyond keep_snapshots (never pending ones).
+// It only lists and deletes small files; blob GC runs in the daily cleanup.
+func (c *Collector) pruneManifests() {
+	a := c.a
+	ms, metas := a.Metas()
+	protect := policy.Protected(metas, a.BootID())
+	if c.prev != nil {
+		protect[c.prev.ID] = true
+	}
+	a.Store().Prune(ms, protect)
+}
+
+// prune drops old snapshots (never the pending ones) and unreferenced blobs (daily cleanup).
 func (c *Collector) prune() {
 	a := c.a
 	ms, metas := a.Metas()

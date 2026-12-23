@@ -77,10 +77,9 @@ func TestMergeClaudeAliveOnThisTTY(t *testing.T) {
 	w := &world{kids: map[int][]model.Process{}}
 	w.proc(100, 1, 100, 300, "ttys001", "zsh", t0.Add(-time.Hour))
 	w.proc(300, 100, 300, 300, "ttys001", "claude", t0.Add(-30*time.Minute), "claude", "--model", "opus")
-	w.kids[300] = []model.Process{
-		{PID: 301, Argv: []string{"/bin/zsh", "-c", "npm run dev"}, Env: map[string]string{"SECRET": "x"}},
-		{PID: 302, Argv: []string{"node", "mcp-server.js"}},
-	}
+	// claude's children come from the process table: a Bash-tool shell and an MCP server
+	w.proc(301, 300, 301, 300, "ttys001", "zsh", t0.Add(-10*time.Minute), "/bin/zsh", "-c", "npm run dev")
+	w.proc(302, 300, 302, 300, "ttys001", "node", t0.Add(-10*time.Minute), "node", "mcp-server.js")
 	in := w.inputs()
 	in.Mux = tmuxOne("%1", 100, "ttys001")
 	in.ShellFiles = map[string]model.ShellState{"U1": {PID: 100}}

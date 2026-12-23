@@ -368,6 +368,7 @@ func (a *App) Daemon(ctx context.Context) error {
 				if now.Sub(lastCleanup) > 24*time.Hour {
 					lastCleanup = now
 					a.Cleanup()
+					col.prune()
 				}
 			}
 			if due, ok := eng.Due(); ok && !now.Before(due) {
