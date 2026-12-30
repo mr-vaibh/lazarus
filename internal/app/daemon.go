@@ -72,6 +72,7 @@ func (a *App) Daemon(ctx context.Context) error {
 	}
 	defer func() { _ = lk.Unlock() }()
 	lk.WriteLockOwner()
+	a.refreshTmuxConf()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	sigs := make(chan os.Signal, 2)
@@ -424,4 +425,18 @@ func (a *App) sleepDelay() time.Duration {
 		return a.SleepDelay
 	}
 	return 30 * time.Second
+}
+
+// refreshTmuxConf rewrites Lazarus's own tmux.conf (only if installed) when an upgrade changed
+// it, so new tmux servers get the current hooks without a reinstall.
+func (a *App) refreshTmuxConf() {
+	cur, err := os.ReadFile(a.L.TmuxConf())
+	if err != nil {
+		return
+	}
+	if want := a.TmuxConf(); string(cur) != want {
+		if err := fs.WriteAtomic(a.L.TmuxConf(), []byte(want)); err != nil {
+			a.Log.Warn("tmux.conf refresh", "err", err)
+		}
+	}
 }

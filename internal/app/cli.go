@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mr-vaibh/lazarus/internal/adapters/agent/claudecode"
 	"github.com/mr-vaibh/lazarus/internal/adapters/shell/shellstate"
 	"github.com/mr-vaibh/lazarus/internal/core/model"
 	"github.com/mr-vaibh/lazarus/internal/core/restore"
@@ -416,7 +417,8 @@ type untracked struct {
 	Cwd string
 }
 
-// untrackedClaude finds interactive claude processes with no pane file (started before install).
+// untrackedClaude finds interactive claude processes Lazarus can neither see through a pane file
+// nor find in Claude Code's registry.
 func (a *App) untrackedClaude(panes map[string]model.PaneRecord) []untracked {
 	known := map[int]bool{}
 	for _, r := range panes {
@@ -436,6 +438,9 @@ func (a *App) untrackedClaude(panes map[string]model.PaneRecord) []untracked {
 		args, _ := a.P.Procs.Args(p.PID)
 		if len(args) > 1 && (args[1] == "bg-pty-host" || args[1] == "mcp") {
 			continue
+		}
+		if c, _ := claudecode.FromRegistry(claudecode.Dir(), p.PID, p.StartedAt, args); c != nil {
+			continue // found through Claude Code's own registry: saved and resumable
 		}
 		cwd, _ := a.P.Procs.Cwd(p.PID)
 		out = append(out, untracked{p.PID, cwd})

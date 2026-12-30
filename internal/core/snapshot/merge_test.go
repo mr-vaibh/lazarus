@@ -204,7 +204,8 @@ func TestMergeTerminalTmuxClientAttach(t *testing.T) {
 	if s.Programs["UA"].Kind != model.KindShell {
 		t.Fatalf("attached tab program %+v", s.Programs["UA"])
 	}
-	if b.PaneUUID != "UB" || b.TmuxSession != "" || c.PaneUUID != "" {
+	// a pane with no shell integration gets a stable identity from its location
+	if b.PaneUUID != "UB" || b.TmuxSession != "" || c.PaneUUID != locationID("term|iterm2|S-C") {
 		t.Fatalf("b %+v c %+v", b, c)
 	}
 	// Merge must not modify the caller's terminal tree.
@@ -277,5 +278,91 @@ func BenchmarkMerge(b *testing.B) {
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		_ = Merge(in)
+	}
+}
+
+// Panes from before install (no shell or pane file): a claude in the foreground is found in
+// Claude Code's registry and resumed; every pane keeps its folder.
+func TestMergeUntrackedPanesUseRegistryAndCwd(t *testing.T) {
+	w := &world{}
+	w.proc(100, 1, 100, 110, "ttys001", "zsh", t0.Add(-time.Hour))
+	w.proc(110, 100, 110, 110, "ttys001", "claude", t0.Add(-time.Minute), "claude", "--resume", "old", "--permission-mode", "auto")
+	w.proc(200, 1, 200, 200, "ttys002", "zsh", t0.Add(-time.Hour)) // plain shell
+	w.proc(300, 1, 300, 310, "ttys003", "zsh", t0.Add(-time.Hour)) // claude the registry doesn't know
+	w.proc(310, 300, 310, 310, "ttys003", "claude", t0.Add(-time.Minute), "claude")
+	in := w.inputs()
+	in.Mux = []model.MuxState{{Socket: "/s", Sessions: []model.MuxSession{{Name: "0", Windows: []model.MuxWindow{{Panes: []model.MuxPane{
+		{ID: "%1", PID: 100, TTY: "ttys001", Cwd: "/repo/beacon"},
+		{ID: "%2", PID: 200, TTY: "ttys002", Cwd: "/repo/other"},
+		{ID: "%3", PID: 300, TTY: "ttys003", Cwd: "/repo/third"},
+	}}}}}}}
+	in.ClaudeSession = func(pid int, started time.Time, argv []string) (*model.ClaudeSession, string) {
+		if pid != 110 || !started.Equal(t0.Add(-time.Minute)) || len(argv) == 0 {
+			return nil, ""
+		}
+		return &model.ClaudeSession{SessionID: "c02d9741", Cwd: "/repo/beacon", Args: []string{"claude"}, PermissionMode: "auto"}, model.StateWorking
+	}
+	s := Merge(in)
+	panes := s.Mux[0].Sessions[0].Windows[0].Panes
+	u1, u2, u3 := panes[0].PaneUUID, panes[1].PaneUUID, panes[2].PaneUUID
+	if u1 != locationID("tmux|/s|%1") || u2 == "" || u3 == "" || u1 == u2 {
+		t.Fatalf("pane ids %q %q %q", u1, u2, u3)
+	}
+	r := s.Panes[u1]
+	if s.Programs[u1].Kind != model.KindClaude || r.Claude == nil || r.Claude.SessionID != "c02d9741" ||
+		r.Claude.PID != 110 || r.Activity == nil || r.Activity.State != model.StateWorking || r.Location.TmuxPane != "%1" {
+		t.Fatalf("claude pane: program %+v record %+v", s.Programs[u1], r)
+	}
+	if s.Programs[u2].Kind != model.KindShell || s.Shells[u2].Cwd != "/repo/other" || s.Shells[u1].Cwd != "/repo/beacon" {
+		t.Fatalf("shells %+v programs %+v", s.Shells, s.Programs)
+	}
+	if s.Programs[u3].Kind != model.KindProgram {
+		t.Fatalf("unknown claude must stay a program: %+v", s.Programs[u3])
+	}
+	// same pane, next snapshot: same identity
+	if again := Merge(in); again.Mux[0].Sessions[0].Windows[0].Panes[0].PaneUUID != u1 {
+		t.Fatal("location id not stable")
+	}
+}
+
+// claude under a wrapper in the same job (`zsh -c "claude …; exec zsh"`) is still found.
+func TestMergeRegistryClaudeUnderWrapper(t *testing.T) {
+	w := &world{}
+	w.proc(100, 1, 100, 110, "ttys001", "tmux", t0.Add(-time.Hour), "zsh", "-c", "claude --resume x; exec zsh")
+	w.proc(110, 100, 110, 110, "ttys001", "zsh", t0.Add(-time.Hour), "zsh", "-c", "claude --resume x; exec zsh")
+	w.proc(111, 110, 110, 110, "ttys001", "claude", t0.Add(-time.Hour), "claude", "--resume", "x")
+	in := w.inputs()
+	in.Mux = tmuxOne("%1", 100, "ttys001")
+	in.ClaudeSession = func(pid int, _ time.Time, _ []string) (*model.ClaudeSession, string) {
+		if pid == 111 {
+			return &model.ClaudeSession{SessionID: "x", Cwd: "/r"}, ""
+		}
+		return nil, ""
+	}
+	s := Merge(in)
+	u := s.Mux[0].Sessions[0].Windows[0].Panes[0].PaneUUID
+	if s.Programs[u].Kind != model.KindClaude || s.Panes[u].Claude == nil || s.Panes[u].Claude.PID != 111 {
+		t.Fatalf("program %+v record %+v", s.Programs[u], s.Panes[u])
+	}
+}
+
+// A tab attached to tmux whose pane file names a live claude running inside tmux (identity
+// inherited by the tmux server) must not resume that session in the tab as well.
+func TestMergeAttachedTabDropsForeignClaude(t *testing.T) {
+	w := &world{}
+	w.proc(100, 1, 100, 110, "ttys003", "zsh", t0.Add(-time.Hour))
+	w.proc(110, 100, 110, 110, "ttys003", "tmux", t0.Add(-time.Hour), "tmux", "attach", "-t", "0")
+	w.proc(500, 1, 500, 500, "ttys010", "claude", t0.Add(-time.Minute), "claude")
+	in := w.inputs()
+	in.Mux = []model.MuxState{{Socket: "/s", Clients: []model.MuxClient{{TTY: "ttys003", Session: "0"}},
+		Sessions: []model.MuxSession{{Name: "0"}}}}
+	in.Terminal = &model.TerminalState{App: "iterm2", Windows: []model.Window{{ID: "w1", Tabs: []model.Tab{
+		{ID: "t1", Root: &model.SplitNode{Session: &model.TermSession{ID: "S-A", TTY: "ttys003"}}}}}}}
+	in.ShellFiles = map[string]model.ShellState{"UTAB": {PID: 100, TTY: "ttys003"}}
+	in.PaneFiles = map[string]model.PaneRecord{"UTAB": {PaneUUID: "UTAB",
+		Claude: &model.ClaudeSession{SessionID: "inside-tmux", PID: 500, StartedAt: t0.Add(-time.Minute)}}}
+	s := Merge(in)
+	if r := s.Panes["UTAB"]; r.Claude != nil {
+		t.Fatalf("attached tab kept tmux's claude: %+v", r.Claude)
 	}
 }

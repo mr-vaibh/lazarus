@@ -355,3 +355,34 @@ func TestNestedClaudeIgnored(t *testing.T) {
 		t.Fatalf("nested claude took over the pane: %s", b)
 	}
 }
+
+// A tmux server started from a Lazarus pane hands that pane's identity to every pane it
+// creates. A claude run directly as a tmux pane's command must not write into that pane.
+func TestInheritedPaneIdentityIgnored(t *testing.T) {
+	dir := t.TempDir()
+	tab := "11111111-2222-4333-8444-555555555555"
+	parents := map[int]int{500: 400, 400: 1, 210: 200} // 500 claude ← 400 tmux pane cmd; 210 claude ← 200 tab shell
+	env := map[string]string{"LAZARUS_PANE_UUID": tab, "LAZARUS_PANE_PID": "200", "CLAUDE_PID": "500",
+		"TMUX": "/private/tmp/tmux-501/default,123,0", "TMUX_PANE": "%3"}
+	d := Deps{Layout: fs.Layout{ConfigDir: dir, StateDir: dir}, Getenv: func(k string) string { return env[k] },
+		Argv: func(int) ([]string, error) { return []string{"claude"}, nil }, Clone: func(string, string) error { return nil },
+		Now: time.Now, Parent: func(p int) (int, error) { return parents[p], nil }, Alive: func(int) bool { return true }}
+	if err := Claude("SessionStart", strings.NewReader(`{"session_id":"tmux-session","cwd":"/x"}`), d); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(d.Layout.PaneFile(tab)); err == nil {
+		t.Fatal("claude in a tmux pane wrote into the tab that started the tmux server")
+	}
+	b, err := os.ReadFile(d.Layout.PaneFile(locationUUID(d.Getenv)))
+	if err != nil || !strings.Contains(string(b), "tmux-session") {
+		t.Fatalf("tmux pane record: %s %v", b, err)
+	}
+	// the tab's own claude (child of the tab shell) still uses the tab identity
+	env["CLAUDE_PID"], env["TMUX"], env["TMUX_PANE"] = "210", "", ""
+	if err := Claude("SessionStart", strings.NewReader(`{"session_id":"tab-session","cwd":"/x"}`), d); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(d.Layout.PaneFile(tab)); !strings.Contains(string(b), "tab-session") {
+		t.Fatalf("tab record: %s", b)
+	}
+}

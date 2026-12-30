@@ -32,3 +32,16 @@ func TestMaskTextAndArgv(t *testing.T) {
 		}
 	}
 }
+
+func TestMaskKeepsUUIDs(t *testing.T) {
+	for _, id := range []string{"c02d9741-e8bb-4690-9728-93967a3586e4", "33f15a7c-f9d8-43ca-a67d-119fae1100bf"} {
+		in := "claude --resume " + id + " --permission-mode auto"
+		if got := MaskText(in); got != in {
+			t.Errorf("MaskText(%q) = %q", in, got)
+		}
+	}
+	// a random token of the same length that isn't a UUID is still masked
+	if got := MaskText("token " + "aB3xK9mQ2wE7rT5yU1iO4pL8sD6fG0hJ2kZ"); got == "token aB3xK9mQ2wE7rT5yU1iO4pL8sD6fG0hJ2kZ" {
+		t.Errorf("random token not masked: %q", got)
+	}
+}

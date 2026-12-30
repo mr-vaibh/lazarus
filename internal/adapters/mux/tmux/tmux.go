@@ -60,7 +60,9 @@ func (a *Adapter) bin() string {
 func (a *Adapter) Run(ctx context.Context, socket string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, a.bin(), append([]string{"-S", socket}, args...)...) // #nosec G204 -- tmux with our args
+	// -u: launchd gives the daemon no locale, and without UTF-8 tmux prints the \x1f field
+	// separator (and any non-ASCII name or scrollback) as "_", so every list-* line failed to parse.
+	cmd := exec.CommandContext(ctx, a.bin(), append([]string{"-u", "-S", socket}, args...)...) // #nosec G204 -- tmux with our args
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	cmd.Env = cleanEnv(os.Environ())

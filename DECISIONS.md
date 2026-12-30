@@ -151,4 +151,23 @@ Claude Code 2.1.311, Go 1.27.3, zsh 5.9, bash 3.2 (macOS system bash).
   Code animates the tab title while it works and every change was treated as a layout change. Fix: automatic session
   names are not saved (they're never restored), the iTerm2 adapter monitors only hand-set titles, and focus/title/cwd
   events are batched like agent activity (≤ 1 snapshot per 30 s). Layout, new/closed sessions stay immediate.
+- **D28 First real power-off (2026-12-30): what failed and the fixes.** The battery ran out; on boot Lazarus restored
+  the iTerm2 window (6 named tabs) but resumed only 1 of 11 Claude sessions and none of the 5 tmux windows.
+  1. *tmux was never saved.* launchd starts the daemon without a locale; without UTF-8, tmux prints the `\x1f` field
+     separator (and any non-ASCII) as `_`, so every `list-*` line failed to parse and every snapshot recorded zero
+     sessions without an error. Tests and CI ran with a UTF-8 locale. Fix: every tmux call passes `-u`; regression test
+     `TestSnapshotWithoutLocale` runs tmux with no locale.
+  2. *Sessions started before install were not resumable* (only a status line warned). Claude Code keeps a per-process
+     registry, `~/.claude/sessions/<pid>.json` (`pid`, `sessionId`, `cwd`, `startedAt`, `kind`, `status` busy|idle;
+     verified on 2.1.311). Merge now looks up any foreground claude without a pane file there (also under a wrapper such
+     as `zsh -c "claude …"`), guarded by start time against pid reuse; the permission mode comes from argv, else the
+     newest `permissionMode` in the transcript. Hooks remain the primary source (activity detail, nested-claude rules).
+  3. *Panes without shell integration were dropped* (no id, no folder, no program). They now get a stable id derived
+     from their location (tmux socket+pane, terminal session id) and their folder is restored from the tmux/terminal
+     cwd. Side effect: a manual restore in the same boot recognises them as live instead of duplicating them.
+  4. *UUIDs were masked* as "random tokens" in saved commands (`claude --resume [REDACTED]`); canonical UUIDs are ids,
+     not secrets, and are now kept.
+  5. *Layer 0 sleep was refused*: `pmset sleepnow` from the daemon failed three times with `0xe00002e2`
+     (kIOReturnNotPermitted) at 1–2 % while a long-running `caffeinate -di` held idle-sleep assertions; the Mac then ran
+     flat. Open: needs a supervised test on the user's Mac (it sleeps the machine).
 - **D18 Linux:** see the Linux section (added with milestones 11–13).

@@ -31,13 +31,32 @@ func MaskText(s string) string {
 	}
 	if hasLongToken(s) {
 		s = tokenRe.ReplaceAllStringFunc(s, func(t string) string {
-			if looksRandom(t) {
+			if looksRandom(t) && !isUUID(t) {
 				return "[REDACTED]"
 			}
 			return t
 		})
 	}
 	return s
+}
+
+// isUUID reports whether t is a canonical UUID (8-4-4-4-12 hex): an identifier such as a
+// Claude session id, never a secret, and needed verbatim to resume.
+func isUUID(t string) bool {
+	if len(t) != 36 {
+		return false
+	}
+	for i := 0; i < 36; i++ {
+		c := t[i]
+		if i == 8 || i == 13 || i == 18 || i == 23 {
+			if c != '-' {
+				return false
+			}
+		} else if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return false
+		}
+	}
+	return true
 }
 
 // hasLongToken reports whether s contains a run of ≥ 32 token characters (one linear scan).

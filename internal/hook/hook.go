@@ -54,6 +54,11 @@ func PaneUUID(getenv func(string) string) string {
 	if u := getenv("LAZARUS_PANE_UUID"); u != "" && validUUID(u) {
 		return u
 	}
+	return locationUUID(getenv)
+}
+
+// locationUUID derives a pane identity from where the pane is ("" outside a known terminal).
+func locationUUID(getenv func(string) string) string {
 	loc := getenv("TMUX") + "|" + getenv("TMUX_PANE")
 	if getenv("TMUX_PANE") == "" {
 		switch {
@@ -98,6 +103,20 @@ func Claude(event string, stdin io.Reader, d Deps) error {
 	}
 	ev.Time = d.Now()
 	uuid := PaneUUID(d.Getenv)
+	// LAZARUS_PANE_* can be inherited from elsewhere: a tmux server started from a Lazarus pane
+	// gives that pane's identity to every pane it creates, and a claude run directly as a pane's
+	// command has no shell to replace it. Keep it only if the pane's shell is this claude's ancestor.
+	if d.Parent != nil && d.Getenv("LAZARUS_PANE_UUID") != "" {
+		if sp, _ := strconv.Atoi(d.Getenv("LAZARUS_PANE_PID")); sp > 0 {
+			cp, _ := strconv.Atoi(d.Getenv("CLAUDE_PID"))
+			if cp == 0 {
+				cp = os.Getppid()
+			}
+			if cp != sp && !descendantOf(cp, sp, d.Parent) {
+				uuid = locationUUID(d.Getenv)
+			}
+		}
+	}
 	if uuid == "" {
 		return errors.New("no pane identity (not in a terminal pane)")
 	}

@@ -43,6 +43,9 @@ func (a *App) TmuxConf() string {
 		fmt.Fprintf(&b, "set-hook -g %s[%d] \"run-shell -b \\\"exec 2>/dev/null; printf %%s '#{socket_path}' > '%s/tmux.#{s|/|+|:socket_path}'; true\\\"\"\n",
 			h, tmuxHookIndex, dir)
 	}
+	// A server started from a Lazarus pane copies that pane's identity into its global
+	// environment; panes it creates are not that pane.
+	b.WriteString("set-environment -gu LAZARUS_PANE_UUID\nset-environment -gu LAZARUS_PANE_PID\nset-environment -gu LAZARUS_PANE_TTY\n")
 	return b.String()
 }
 

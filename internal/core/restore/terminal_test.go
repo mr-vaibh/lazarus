@@ -137,3 +137,28 @@ func TestTerminalBrokenTreesDontPanic(t *testing.T) {
 		t.Fatalf("launches %+v", p.Launches)
 	}
 }
+
+// A tab from before install (no shell file; only the folder the terminal reported and a claude
+// found in Claude Code's registry) reopens in its folder and resumes its exact session.
+func TestTerminalUntrackedTabFolderAndRegistryClaude(t *testing.T) {
+	u := "loc-0b1c2d3e-0000-0000-0000-000000000001"
+	s := &model.Snapshot{ID: "S1", Terminal: &model.TerminalState{Windows: []model.Window{{ID: "w1",
+		Tabs: []model.Tab{{Root: leaf("A", u)}}}}},
+		Shells:   map[string]model.ShellState{u: {PaneUUID: u, Cwd: "/w/chat"}},
+		Programs: map[string]model.PaneProgram{u: {Kind: model.KindClaude}},
+		Panes: map[string]model.PaneRecord{u: {PaneUUID: u, Claude: &model.ClaudeSession{SessionID: "841d8486-f772-4d77-a414-5a8b6ba62d10",
+			Cwd: "/w/chat", Args: []string{"claude"}, PermissionMode: "auto", TranscriptPath: "/t/841d.jsonl", Source: "registry"},
+			Activity: &model.Activity{State: model.StateIdle}}},
+	}
+	o := testOpts()
+	o.Transcripts = map[string]bool{"841d8486-f772-4d77-a414-5a8b6ba62d10": true}
+	p := BuildPlan(s, Live{}, o, newWorld("/w/chat"))
+	l := launchFor(p, u)
+	if l == nil || !hasLine(l.Script, "cd -- /w/chat") || l.Agent == nil ||
+		l.Agent.SessionID != "841d8486-f772-4d77-a414-5a8b6ba62d10" || l.Agent.Cwd != "/w/chat" {
+		t.Fatalf("launch %+v", l)
+	}
+	if !l.Agent.Transcript || l.Agent.Continue || l.Agent.Session == nil || l.Agent.Session.PermissionMode != "auto" {
+		t.Fatalf("agent %+v", l.Agent)
+	}
+}

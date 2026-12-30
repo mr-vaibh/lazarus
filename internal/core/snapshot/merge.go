@@ -3,6 +3,8 @@
 package snapshot
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"path"
 	"sort"
 	"strings"
@@ -31,6 +33,9 @@ type Inputs struct {
 	Children func(pid int) []model.Process
 	// Canon canonicalises socket paths (/tmp → /private/tmp on macOS).
 	Canon func(string) string
+	// ClaudeSession looks up a running claude that has no pane file (started before install,
+	// or before the hooks were added) in Claude Code's own registry: session and activity state.
+	ClaudeSession func(pid int, started time.Time, argv []string) (*model.ClaudeSession, string)
 }
 
 type index struct {
@@ -48,6 +53,9 @@ func Merge(in Inputs) *model.Snapshot {
 		Shells: map[string]model.ShellState{}, Programs: map[string]model.PaneProgram{}}
 	if in.Canon == nil {
 		in.Canon = func(s string) string { return s }
+	}
+	if in.PaneFiles == nil {
+		in.PaneFiles = map[string]model.PaneRecord{}
 	}
 	ix := &index{byPID: map[int]model.ProcEntry{}, ttyFG: map[string]int{}, shellByPID: map[int]string{},
 		shellByTTY: map[string]string{}, in: &in}
@@ -84,6 +92,7 @@ func Merge(in Inputs) *model.Snapshot {
 		}
 	}
 	used := map[string]bool{}
+	paneCwd := map[string]string{} // pane's own cwd, for panes without shell integration
 	// tmux
 	clientOf := map[string]model.MuxClient{} // tty → client
 	clientSock := map[string]string{}
@@ -99,11 +108,14 @@ func Merge(in Inputs) *model.Snapshot {
 						return in.Canon(r.Location.TmuxSocket) == m.Socket && r.Location.TmuxPane == p.ID
 					})
 					if u == "" {
-						continue
+						// no shell integration in this pane (started before install): a stable
+						// identity from its location, so its folder and program are still saved.
+						u = locationID("tmux|" + m.Socket + "|" + p.ID)
 					}
 					p.PaneUUID = u
 					used[u] = true
-					ix.program(s, u, p.TTY)
+					paneCwd[u] = p.Cwd
+					ix.program(s, u, p.TTY, model.PaneLocation{TmuxSocket: m.Socket, TmuxPane: p.ID, TTY: p.TTY})
 				}
 			}
 		}
@@ -140,13 +152,17 @@ func Merge(in Inputs) *model.Snapshot {
 					if c, ok := clientOf[l.TTY]; ok && l.TTY != "" {
 						l.TmuxSocket, l.TmuxSession, l.TmuxCC = clientSock[l.TTY], c.Session, c.ControlMode
 					}
+					if u == "" && l.ID != "" {
+						u = locationID("term|" + t.App + "|" + l.ID)
+					}
 					if u == "" {
 						continue
 					}
 					l.PaneUUID = u
 					used[u] = true
+					paneCwd[u] = l.Cwd
 					if l.TmuxSession == "" {
-						ix.program(s, u, l.TTY)
+						ix.program(s, u, l.TTY, model.PaneLocation{ITermSession: l.ID, TTY: l.TTY})
 					} else {
 						s.Programs[u] = model.PaneProgram{Kind: model.KindShell}
 					}
@@ -157,8 +173,10 @@ func Merge(in Inputs) *model.Snapshot {
 	}
 	for u := range used {
 		if r, ok := in.PaneFiles[u]; ok {
-			if r.Claude != nil && !ix.claudeAlive(r) && s.Programs[u].Kind != model.KindClaude {
-				// The pane's claude has exited: keep the record (history) but it won't be resumed.
+			if k := s.Programs[u].Kind; r.Claude != nil && k != model.KindClaude && k != model.KindHeadless {
+				// The pane's claude has exited, or runs somewhere else (the record came with an
+				// inherited identity, e.g. a tab that started a tmux server): keep the record
+				// (history) but it isn't this pane's session and won't be resumed here.
 				r.Claude = nil
 				r.Activity = nil
 			}
@@ -167,9 +185,20 @@ func Merge(in Inputs) *model.Snapshot {
 		if st, ok := in.ShellFiles[u]; ok {
 			st.PaneUUID = u
 			s.Shells[u] = st
+		} else if c := paneCwd[u]; c != "" {
+			// no shell file: still reopen the pane in its folder.
+			s.Shells[u] = model.ShellState{PaneUUID: u, Cwd: c}
 		}
 	}
 	return s
+}
+
+// locationID is a stable pane identity derived from where a pane lives, for panes whose
+// shell never reported one (same shape as the hook's location ids).
+func locationID(loc string) string {
+	h := sha256.Sum256([]byte(loc))
+	x := hex.EncodeToString(h[:16])
+	return "loc-" + x[:8] + "-" + x[8:12] + "-" + x[12:16] + "-" + x[16:20] + "-" + x[20:32]
 }
 
 func isShellComm(c string) bool {
@@ -213,7 +242,7 @@ func (ix *index) uuidFor(pid int, tty string, match func(model.PaneRecord) bool)
 }
 
 // program records what runs in the foreground of tty for pane u (§7.4).
-func (ix *index) program(s *model.Snapshot, u, tty string) {
+func (ix *index) program(s *model.Snapshot, u, tty string, loc model.PaneLocation) {
 	if r, ok := ix.in.PaneFiles[u]; ok && ix.claudeAlive(r) {
 		cp := ix.byPID[r.Claude.PID]
 		if tty == "" || cp.TTY == "" || cp.TTY == tty {
@@ -245,14 +274,42 @@ func (ix *index) program(s *model.Snapshot, u, tty string) {
 		s.Programs[u] = model.PaneProgram{Kind: model.KindShell}
 		return
 	}
-	kind := resume.Kind(job[0].Argv)
-	if kind == model.KindClaude || kind == model.KindHeadless {
-		// claude without a pane record (started before install): treat as a program
-		if kind == model.KindClaude {
-			kind = model.KindProgram
+	// claude without a pane record (started before install), possibly under a wrapper such as
+	// `zsh -c "claude …; exec zsh"`: find its session in Claude Code's registry.
+	for _, jp := range job {
+		if resume.Kind(jp.Argv) != model.KindClaude {
+			continue
+		}
+		if r, ok := ix.registryClaude(u, jp, loc); ok {
+			ix.in.PaneFiles[u] = r
+			s.Programs[u] = model.PaneProgram{Kind: model.KindClaude}
+			return
 		}
 	}
+	kind := resume.Kind(job[0].Argv)
+	if kind == model.KindClaude {
+		kind = model.KindProgram // not resumable without a session id
+	}
 	s.Programs[u] = model.PaneProgram{Kind: kind, Job: job}
+}
+
+// registryClaude builds a pane record for a claude process Lazarus has no pane file for.
+func (ix *index) registryClaude(u string, p model.Process, loc model.PaneLocation) (model.PaneRecord, bool) {
+	if ix.in.ClaudeSession == nil {
+		return model.PaneRecord{}, false
+	}
+	started := ix.byPID[p.PID].StartedAt
+	c, state := ix.in.ClaudeSession(p.PID, started, p.Argv)
+	if c == nil || c.Headless {
+		return model.PaneRecord{}, false
+	}
+	c.PID, c.StartedAt = p.PID, started
+	c.Children = ix.backgroundShells(p.PID)
+	r := model.PaneRecord{SchemaVersion: model.SchemaVersion, PaneUUID: u, Location: loc, Claude: c, UpdatedAt: ix.in.Now}
+	if state != "" {
+		r.Activity = &model.Activity{State: state, UpdatedAt: ix.in.Now}
+	}
+	return r, true
 }
 
 // isScript reports whether a shell process runs a script or -c command (a program) rather than

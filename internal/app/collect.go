@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mr-vaibh/lazarus/internal/adapters/agent/claudecode"
 	"github.com/mr-vaibh/lazarus/internal/core/model"
 	"github.com/mr-vaibh/lazarus/internal/core/policy"
 	"github.com/mr-vaibh/lazarus/internal/core/ports"
@@ -99,6 +100,9 @@ func (c *Collector) Collect(ctx context.Context, d snapshot.Dirty) (*model.Snaps
 			return v
 		},
 		Canon: canon,
+		ClaudeSession: func(pid int, started time.Time, argv []string) (*model.ClaudeSession, string) {
+			return claudecode.FromRegistry(claudecode.Dir(), pid, started, argv)
+		},
 	}
 	in.Host, _ = os.Hostname()
 	for _, s := range servers {
